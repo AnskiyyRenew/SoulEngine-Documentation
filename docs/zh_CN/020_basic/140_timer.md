@@ -1,5 +1,6 @@
 ---
-title: ❕️ 计时器
+title: 计时器
+icon: material/update
 ---
 
 计时器用于在指定的帧数或秒数之后执行代码。

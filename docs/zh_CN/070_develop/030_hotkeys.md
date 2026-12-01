@@ -1,5 +1,6 @@
 ---
-title: ❕️ 引擎热键
+title: 引擎热键
+icon: material/update
 ---
 
 引擎内置了一组操作与调试热键。**多数只在开发版（ `_RELEASED = false` ）生效**，打包后自动失效。

@@ -1,5 +1,6 @@
 ---
-title: ❕️ 密钥原生库
+title: 密钥原生库
+icon: material/update
 ---
 
 把 GameJolt private key 之类的秘密从 `.lua` 里搬进编译好的 `.dll` / `.so` ，再通过 LuaJIT FFI 取回。这样解压 `game.love` 的人翻不到明文。

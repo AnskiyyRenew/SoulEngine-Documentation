@@ -1,5 +1,6 @@
 ---
-title: ❕️ 网络开发
+title: 网络开发
+icon: material/network-outline
 ---
 
 网络开发专题讲引擎自带的三个联网/联机相关的库。它们彼此独立，按需取用：

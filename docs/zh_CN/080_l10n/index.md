@@ -1,5 +1,6 @@
 ---
 title: 本地化
+icon: material/translate
 ---
 
 本地化（L10n）把**所有面向玩家的文字**从代码里抽出来，放进 JSON 文件。

@@ -1,5 +1,6 @@
 ---
-title: ❕️ 辅助开发
+title: 辅助开发
+icon: material/tools
 ---
 
 ---

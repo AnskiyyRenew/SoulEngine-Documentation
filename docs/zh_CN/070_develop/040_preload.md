@@ -1,5 +1,6 @@
 ---
-title: ❕️ 资源预加载
+title: 资源预加载
+icon: material/update
 ---
 
 把一整个目录的资源提前解码进缓存，让后续的 `Sprites.CreateSprite` 和 `Audio.PlaySound` / `PlayMusic` 第一次用到时**不再卡顿**。

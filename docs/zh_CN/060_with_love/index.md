@@ -1,5 +1,6 @@
 ---
 title: 与LOVE开发
+icon: material/heart-outline
 ---
 
 `SoulEngine` 基于 `love` 构建，无法脱离 `love` 的底层。

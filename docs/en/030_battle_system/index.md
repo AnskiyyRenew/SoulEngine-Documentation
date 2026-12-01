@@ -1,5 +1,6 @@
 ---
 title: Battle System
+icon: material/sword-cross
 ---
 
 It wouldn't be an exaggeration to call this `SoulEngine`'s most complex module. Here you'll see...

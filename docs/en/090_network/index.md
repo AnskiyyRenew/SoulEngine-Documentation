@@ -1,5 +1,6 @@
 ---
-title: ❕️ Networking
+title: Networking
+icon: material/network-outline
 ---
 
 The networking topic covers the engine's three built-in networking/multiplayer libraries. They're independent of each other; use whichever you need:

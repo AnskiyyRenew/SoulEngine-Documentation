@@ -1,5 +1,6 @@
 ---
 title: Localization
+icon: material/translate
 ---
 
 Localization (L10n) pulls **all player-facing text** out of the code and into JSON files.

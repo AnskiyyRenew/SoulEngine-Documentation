@@ -1,5 +1,6 @@
 ---
-title: ❕️ Developer Mode (Wave Jump)
+title: Developer Mode (Wave Jump)
+icon: material/update
 ---
 
 Playing every earlier turn to reach a late one is expensive. Developer mode adds a **wave picker** that jumps straight to any wave script, and can end the current enemy turn immediately.

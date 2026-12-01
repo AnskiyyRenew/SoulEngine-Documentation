@@ -1,5 +1,6 @@
 ---
 title: 快速上手
+icon: material/rocket-launch-outline
 ---
 
 本专题回答一个问题： `SoulEngine` 与 `LOVE2D` 安装完成之后，接下来做什么。

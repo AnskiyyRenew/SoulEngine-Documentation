@@ -1,5 +1,6 @@
 ---
 title: Working with LÖVE
+icon: material/heart-outline
 ---
 
 `SoulEngine` is built on `love`, which means it's impossible to detach from `love`'s underlying layer.

@@ -1,5 +1,6 @@
 ---
-title: ❕️ Export & Release
+title: Export & Release
+icon: material/package-up
 ---
 
 The game runs, the content is done — now it's time to turn it into **something others can download and open**.

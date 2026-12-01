@@ -1,5 +1,6 @@
 ---
 title: Before You Start
+icon: material/information-variant-circle-outline
 ---
 
 Before using `SoulEngine`, figure out what you actually need —<br>
@@ -32,14 +33,14 @@ Listed by topic, with a one-line description of each, so you can jump as needed.
 | [**Battle System**](../030_battle_system/index.md) | Battle init, battle box, player and souls, attacks, enemy turns, bullet patterns, battle scenes |
 | [**Overworld Main World System**](../040_overworld/index.md) | Maps, STI and tilesets, characters, interaction and dialogue, menus, encounters, shops |
 | [**Intermediate Development**](../050_intermediate/index.md) | JSON library, ShaderToy, shaders, collision library, math tutorial |
-| [**Working with LÖVE**](../060_with_love/index.md) | Using the native LÖVE API directly 🚧 |
-| [**Developer Tools**](../070_develop/index.md) | Tool scenes and dev assistance 🚧 |
+| [**Working with LÖVE**](../060_with_love/index.md) | Using the native LÖVE API directly :material-hard-hat: |
+| [**Developer Tools**](../070_develop/index.md) | Tool scenes and dev assistance :material-hard-hat: |
 | [**Localization**](../080_l10n/index.md) | Where language files go, looking up and replacing text |
 | [**Networking**](../090_network/index.md) | GameJolt, Discord Rich Presence, sock multiplayer |
 | [**Export & Release**](../100_export/index.md) | Packaging into exe / APK / web, plus a pre-release checklist |
 
 !!! note "Icon Meanings"
-    The `🔧` / `❕️` / `🚧` before a page title mean "requires extra software", "updated since last version", and "topic under construction", respectively.<br>
+    The :material-wrench: / :material-update: / :material-hard-hat: icons next to a page title mean "requires extra software", "updated since last version", and "topic under construction", respectively.<br>
     Full explanation is on the [Home page](../index.md).
 
 ---

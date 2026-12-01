@@ -1,5 +1,6 @@
 ---
 title: 入门优先
+icon: material/information-variant-circle-outline
 ---
 
 本专题覆盖使用 `SoulEngine` 之前的准备工作：环境配置、前置要求与 Lua 速成。
@@ -31,14 +32,14 @@ title: 入门优先
 | [**战斗系统**](../030_battle_system/index.md) | 战斗初始化、战斗框、玩家与灵魂、攻击、敌人回合、弹幕、战斗场景 |
 | [**Overworld 主世界系统**](../040_overworld/index.md) | 地图、STI 与图块、角色、交互与对话、菜单、遇敌、商店 |
 | [**高阶开发**](../050_intermediate/index.md) | JSON 库、ShaderToy、着色器、碰撞库、数学教程 |
-| [**与LOVE开发**](../060_with_love/index.md) | 直接使用 LÖVE 原生 API 🚧 |
-| [**辅助开发**](../070_develop/index.md) | 工具场景与开发辅助 🚧 |
+| [**与LOVE开发**](../060_with_love/index.md) | 直接使用 LÖVE 原生 API :material-hard-hat: |
+| [**辅助开发**](../070_develop/index.md) | 工具场景与开发辅助 :material-hard-hat: |
 | [**本地化**](../080_l10n/index.md) | 语言文件怎么放、查词与替换 |
 | [**网络开发**](../090_network/index.md) | GameJolt、Discord Rich Presence、sock 联机 |
 | [**导出与发布**](../100_export/index.md) | 打包成 exe / APK / 网页，以及发布前的检查清单 |
 
 !!! note "图标含义"
-    页面标题前的 `🔧` / `❕️` / `🚧` 分别表示需要额外软件、较上次版本有更新、专题施工中。<br>
+    页面标题旁的 :material-wrench: / :material-update: / :material-hard-hat: 图标分别表示需要额外软件、较上次版本有更新、专题施工中。<br>
     完整说明见[首页](../index.md)。
 
 ---

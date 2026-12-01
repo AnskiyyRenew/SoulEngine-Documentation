@@ -1,5 +1,6 @@
 ---
 title: Overworld
+icon: material/map-outline
 ---
 
 `Overworld` is "the part where you walk around on a map": maps, collision, movement, dialogue, save points, chests, encounters — all here.
@@ -38,8 +39,8 @@ You read interactions in the scene and decide what to do (dialogue, switch scene
 | Page | Content |
 |---|---|
 | [Initialization & Scene Skeleton](./000_init.md) | How to write a scene, layers, global variables, DATA |
-| [🔧 Map & Object Layers](./010_map.md) | Which layers to build in Tiled, each layer's properties, debugging |
-| [🔧 STI & Tilesets](./015_sti.md) | Tilesets must be embedded in the map, 20 × 20 tiles, tileset image paths, animated tiles |
+| [:material-wrench: Map & Object Layers](./010_map.md) | Which layers to build in Tiled, each layer's properties, debugging |
+| [:material-wrench: STI & Tilesets](./015_sti.md) | Tilesets must be embedded in the map, 20 × 20 tiles, tileset image paths, animated tiles |
 | [Characters](./020_char.md) | Player sprite, movement, collision body, Frisk Dance |
 | [Interaction & Dialogue](./030_interact.md) | Collision interaction, dialogue, scene switching |
 | [Menu · Save · Chest](./040_menu.md) | Menu, save points, chest page |

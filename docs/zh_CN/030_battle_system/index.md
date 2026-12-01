@@ -1,5 +1,6 @@
 ---
 title: 战斗系统
+icon: material/sword-cross
 ---
 
 本专题描述 `SoulEngine` 的战斗模块，涵盖 Battle、UI、Player、PlayerAttacks、Game、Wave、Animation 等库的职责与协作方式。

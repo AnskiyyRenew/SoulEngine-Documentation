@@ -1,5 +1,6 @@
 ---
-title: ❕️ ShaderToy Conversion Library
+title: ShaderToy Conversion Library
+icon: material/update
 ---
 
 [ShaderToy](https://www.shadertoy.com/) has a large number of ready-made GLSL fragment shaders. This library **automatically rewrites** their `mainImage` style into a Shader that LÖVE can compile, saving you the manual porting work.

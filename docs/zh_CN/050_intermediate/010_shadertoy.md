@@ -1,5 +1,6 @@
 ---
-title: ❕️ ShaderToy 转化库
+title: ShaderToy 转化库
+icon: material/update
 ---
 
 [ShaderToy](https://www.shadertoy.com/) 上有大量现成的 GLSL 片元着色器。该库将它们的

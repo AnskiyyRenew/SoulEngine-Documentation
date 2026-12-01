@@ -1,5 +1,6 @@
 ---
-title: ❕️ Native Secret Store
+title: Native Secret Store
+icon: material/update
 ---
 
 Move secrets such as GameJolt's `private_key` out of `.lua` files and into a compiled `.dll` / `.so`, then read them back through LuaJIT FFI. Someone who unzips `game.love` finds no plain text.

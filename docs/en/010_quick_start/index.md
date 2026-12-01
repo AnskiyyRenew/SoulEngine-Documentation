@@ -1,5 +1,6 @@
 ---
 title: Quick Start
+icon: material/rocket-launch-outline
 ---
 
 This topic answers one question: after installing `SoulEngine` and `LOVE2D`, what do you do next.

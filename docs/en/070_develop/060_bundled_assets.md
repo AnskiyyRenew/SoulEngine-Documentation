@@ -1,5 +1,6 @@
 ---
-title: ❕️ Bundled Assets
+title: Bundled Assets
+icon: material/update
 ---
 
 The engine's `Resources/` folder plays two roles at once: part of it is **defaults the engine itself reads** (fonts, the battle UI skeleton, a couple dozen sounds), and part of it is **an asset library for authors to pick from** (thousands of sprites, hundreds of sounds).

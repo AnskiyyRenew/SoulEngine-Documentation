@@ -15,11 +15,11 @@ At the very top of the docs is the navigation bar. On the left is the hamburger 
 On the right there is a moon/sun icon — click it to switch between day and night mode — along with a language button and a search button.
 
 ### Icon Meanings
-Some pages are marked with special icons before their title, which mean the following:
+Some pages have an icon next to their title in the sidebar, which mean the following:
 
-- `🔧` means this content requires additional software to use, such as `Tiled`.
-- `❕️` means this content has been updated since the previous version.
-- `🚧` means this topic is still under construction and content is yet to be added.
+- :material-wrench: means this content requires additional software to use, such as `Tiled`.
+- :material-update: means this content has been updated since the previous version.
+- :material-hard-hat: means this topic is still under construction and content is yet to be added.
 
 ### Version Number Meaning
 The SoulEngine version number follows the general form: `a.b.c-d`

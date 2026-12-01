@@ -1,5 +1,6 @@
 ---
-title: ❕️ Timer
+title: Timer
+icon: material/update
 ---
 
 Execute some code after a number of frames or seconds.

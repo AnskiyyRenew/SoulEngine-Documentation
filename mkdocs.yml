@@ -1,5 +1,10 @@
 site_name: SoulEngine Documentation (3.0.2)
 site_url: https://anskiyyrenew.github.io/SoulEngine-Documentation/
+# Safety net: docs/zh/ is the legacy Chinese tree (gitignored, replaced by
+# docs/en + docs/zh_CN). Excluded so a stale local copy can never leak into the
+# navigation of either language.
+exclude_docs: |
+  zh/
 theme:
   name: material
   language: en
@@ -33,6 +38,11 @@ hooks:
 use_directory_urls: true
 markdown_extensions:
 - admonition
+# Enables :material-xxx: inline icons from the icon set bundled with the theme.
+- attr_list
+- pymdownx.emoji:
+    emoji_index: !!python/name:material.extensions.emoji.twemoji
+    emoji_generator: !!python/name:material.extensions.emoji.to_svg
 # Enables collapsible admonitions: ??? (collapsed by default) / ???+ (expanded).
 - pymdownx.details
 - toc:

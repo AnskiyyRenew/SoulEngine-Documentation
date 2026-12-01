@@ -1,5 +1,6 @@
 ---
-title: ❕️ Typers
+title: Typers
+icon: material/update
 ---
 
 Typer location: the `Scripts/Libraries/Typers/` folder.

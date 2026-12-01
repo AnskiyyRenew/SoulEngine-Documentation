@@ -1,5 +1,6 @@
 ---
-title: ❕️ Developer Tools
+title: Developer Tools
+icon: material/tools
 ---
 
 ---
