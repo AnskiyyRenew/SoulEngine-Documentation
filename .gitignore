@@ -3,7 +3,8 @@
 # Everything else (build output, dev tooling, reports, legacy
 # docs structure, workspace metadata) is hidden below.
 # Tracked essentials: mkdocs.yml, requirements.txt, hooks.py,
-# docs/{en,zh_CN,css,js,background}, .github/, README.md, LICENSE
+# docs/{en,zh_CN,css,js,background}, .github/, README.md + README.zh_CN.md,
+# LICENSE
 # ============================================================
 
 # --- MkDocs build output (online + offline) ---
