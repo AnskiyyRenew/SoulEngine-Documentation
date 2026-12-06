@@ -1,5 +1,6 @@
 ---
 title: Shop
+icon: material/update
 ---
 
 The Shop is **an independent scene**, not a page overlaid on the Overworld. When the player walks to the shop door, switch scene into it; when leaving, switch back to `DATA.room`.
@@ -147,6 +148,22 @@ The three actions block when **there's nothing to show**, play a line, then retu
     - `shop.GetAmount(id)` reads stock, returns `math.huge` when infinite.
     - `shop.IsSoldOut(id)` whether stock is `<= 0`.
         - Sold-out items stay on the shelf, but an extra `Overworld.Shop.Text.SoldOut` (`已售罄`) is appended at the line end; selecting it and confirming only plays a sound, no money deducted.
+
+!!! example "One-call item setup"
+    `shop.Set(id, attr)` adds the item to the shelf (unless `attr.goods = false`) and applies every per-item field at once:
+
+    ```lua
+    shop.Set("CrabApple", {
+        amount = 4,
+        buy = 7,
+        sell = 3,
+        opinion = "I\nmade\nthis.",
+        intro = "+20 HP",
+        refusal = "* I don't need %s.",
+    })
+    ```
+
+    Accepted keys: `amount` (`false` restores infinite stock), `buy` / `buy_price`, `sell` / `sell_price`, `opinion` / `buy_opinion`, `sell_opinion`, `intro` / `introduction`, `refusal` / `cannot_sell`, and `goods`. Omitted keys keep their current value. The individual setters below still work and can be mixed with this call.
 
 !!! example "Prices"
     - `shop.SetBuyPrice(id, price)` sets the buy price.

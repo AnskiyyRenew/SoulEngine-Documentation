@@ -1,5 +1,6 @@
 ---
 title: 交互与对话
+icon: material/update
 ---
 
 玩家碰到对象之后的行为全部由**场景脚本**决定。引擎只记录碰撞发生与碰撞对象。
@@ -30,16 +31,16 @@ title: 交互与对话
         - `id` 省略时只要类型对就返回 `true` 。
         - `extra_key` 省略（或传数字）时按 `id` 匹配；传**字符串**时按该名字的**自定义属性**匹配（例如 `"rr"` ）。
         - 按属性匹配时**返回该属性的值**（不是 `true` ）：`rr` 为 `3` 时返回 `3` ，可直接作为编号使用。
-    - `Overworld.getTouchResult(obj_type, id, extra_key)` 同上，但检查 `touching` 里的**每一个**对象而不是只查最后碰到的那个。
+    - `Overworld.getTouchResult(obj_type, id, extra_key, respect_lock)` 同上，但检查 `touching` 里的**每一个**对象而不是只查最后碰到的那个。第四个参数传 `true` 时套用与 `getInteractResult` 相同的对话/控制锁。
     - `Overworld.FindObject(obj_type, id, extra_key)` 不要求碰到，直接在整个地图上找，返回运行时对象表。
-        - `obj_type` 写**单数**（ `"warp"` / `"mark"` / `"chest"` ），内部会拼成 `objects["warps"]` 去查。
+        - `obj_type` 一般写**单数**（ `"warp"` / `"mark"` / `"chest"` ），内部会拼成 `objects["warps"]` 去查；直接传复数键（ `"warps"` ）也可以。
 
-!!! warning "`getTouchResult` **不受**两个常见保护"
-    `getInteractResult` 和 `onConfirm` 都有两道闸：对话刚结束的那一帧直接返回 `false` ， `Char.controlling` 为 `false` 时直接返回 `nil` 。<br>
-    **`getTouchResult` 两道都没有。** 它只读 `touching` 列表，所以：
+!!! warning "`getTouchResult` 默认跳过控制锁"
+    `getInteractResult` 和 `onConfirm` 都有两道闸：对话刚结束的那一帧返回 `false` ， `Char.controlling` 为 `false` 时也返回 `false` 。<br>
+    **`getTouchResult` 默认两道都跳过**，除非第四个参数传 `true`。它只读 `touching` 列表，所以：
 
     - 玩家被锁着（对话中 / 菜单里）时它照样返回 `true` ；
-    - 用 `getTouchResult` 做触发时，关闭对话的那一次确认键会再次打开对话，需自行添加 `FLAG` 等去重手段。
+    - 用它做触发时，关闭对话的那一次确认键会再次打开对话，需传 `true` 或自行添加 `FLAG` 等去重手段。
 
 !!! tip "旧脚本的第四个参数会被忽略"
     `getInteractResult` 的旧签名有一个第 4 参数（原为朝向判定的开关）。<br>
@@ -80,6 +81,31 @@ Overworld.onConfirm("trigger", 1, "rr", function ()
     Overworld.ChangeScene("Overworld.scene_ruins", 2, "down")
 end)
 ```
+
+---
+
+## 注册式交互
+
+`Overworld.RegisterInteract(type_name, id, sub_key, callback, mode)` 注册一次，之后由 `Overworld.Update` 每帧检查。匹配规则与 `onConfirm` 相同。
+
+| 模式 | 触发条件 |
+|---|---|
+| `"confirm"`（默认） | 碰到对象 + 按确认键 |
+| `"touch"` | 碰到对象即可，不按确认键 |
+| `"once"` | 只在第一次碰到时触发 |
+| `"confirm_once"` | 只接受一次确认 |
+
+```lua
+Overworld.RegisterInteract("sign", 1, function ()
+    Overworld.dialogNew({"* 这是一块告示牌。"})
+end)
+
+Overworld.RegisterInteract("warp", 2, function ()
+    Overworld.ChangeScene("Overworld.scene_ruins", 1, "down")
+end, "touch")
+```
+
+`RegisterInteract` 返回注册表；`Overworld.UnregisterInteract(entry)` 单独移除，`Overworld.ClearInteracts()` 清空全部。`Overworld.Init` 会自动清空，所以注册要放在加载地图之后。回调在 `Overworld.Update` 的地图/UI 更新之后执行，四种模式都受对话/`Char.controlling` 锁约束。
 
 ---
 
@@ -190,14 +216,14 @@ return scene
 ## 常见问题
 
 !!! warning "对话刚结束的那一帧，`getInteractResult` 一律返回 false"
-    引擎有一个**单帧锁**：文本播完的那一帧，所有 `getInteractResult` 调用都会返回 `false` （ `getTouchResult` 不受影响）。<br>
+    引擎有一个**单帧锁**：文本播完的那一帧，所有 `getInteractResult` 调用都会返回 `false` （ `getTouchResult` 默认不受影响，第四个参数传 `true` 时同样受锁）。<br>
     该锁用于避免关闭对话的那一次确认键立即再次打开对话的死循环。<br>
     在同一帧内连续触发两个交互时，第二个不会执行，需将其移至下一帧，或自行实现状态机。
 
-!!! warning "`Char.controlling` 为 false 时 `getInteractResult` 不生效"
-    `getInteractResult` 里有 `if (not Char.controlling) then return end` （注意返回的是 `nil` ，不是 `false` ）。<br>
-    锁定玩家后未恢复时，通过 `getInteractResult` / `onConfirm` 实现的交互会**静默失效**。<br>
-    但 `getTouchResult` 与 `FindObject` **不读取该字段**，始终正常返回。
+!!! warning "`Char.controlling` 为 false 时 `getInteractResult` 返回 false"
+    `getInteractResult` 与 `onConfirm` 在玩家被锁时返回 `false` 。<br>
+    锁定玩家后未恢复时，这些交互会**静默失效**。<br>
+    `getTouchResult` 与 `FindObject` 默认不看该字段；给 `getTouchResult` 第四个参数传 `true` 才套用同一门控。
 
 !!! tip "对话框要跟随镜头"
     自定义 UI 时使用 `GetRelativePos(x, y)` 换算坐标，不直接写入屏幕坐标——镜头位置会变化。

@@ -1,5 +1,6 @@
 ---
 title: Battle Initialization
+icon: material/update
 ---
 
 ---
@@ -111,7 +112,9 @@ Below is a standard template; it is collapsed by default because it is very long
     return encounter
     ```
 
-The game body is defined through an `encounter` table. Below are the properties and methods that the `encounter` table provides:
+The game body is defined through an `encounter` table. `Battle.SetGame` fills missing enemy fields before the battle starts: `name` falls back to `id`, `hp` to `maxhp`, `dmg_float` to `2`, `gold` and `exp` to `0`, `show_hpbar` / `canspare` / `killable` to `true`, `position` to `{320, 240}` and `actions` to an empty table. A missing `maxdamage` becomes `0` and prints a warning. Only `id`, `maxhp` and `maxdamage` normally need explicit values.
+
+Below are the properties and methods that the `encounter` table provides:
 
 !!! example "Encounter Table Properties"
     - `narration` The narration text printed in the battle box during the player's turn. Here it uses `Localize` to fetch the text, but you can write Chinese or English directly — both display fine.
@@ -267,9 +270,6 @@ Here is a standard animation template:
         self.x = 0
         self.y = 0
         self.elements = {}
-        self.hurting = false
-        self.hurttime = 0
-        self.intensity = 16
         MyMonster.Init(self, pos)
 
         -- Required: bind this module's functions to the instance, so callers can write `anim.Hurt()`
@@ -288,8 +288,8 @@ Here is a standard animation template:
     end
 
     function MyMonster.Hurt(self)
-        self.hurting = true
-        self.intensity = 16
+        -- Hit reaction: knocked 10px to the right, then pulled back by a damped spring that swings and settles
+        Sprites.HitShake(self.sprite, 1, 0, 10, 0.5, 0.1)
     end
 
     --- OPTIONAL: called the moment an attack is LAUNCHED at this enemy, before the
@@ -320,18 +320,6 @@ Here is a standard animation template:
         --   if (self.dead) then                        -- HP hit 0 and killable
         --       self.sprite:SetAnimation({"death_0.png", "death_1.png"}, 0.1)
         --   end
-
-        -- Default hurt shake: knock the sprite sideways, decaying toward 0.
-        if (self.hurting) then
-            local p = self.sprite
-            p.x = self.cpos[1] + self.intensity
-            if (self.intensity > 0) then
-                self.intensity = self.intensity - 1
-                self.intensity = -self.intensity
-            elseif (self.intensity < 0) then
-                self.intensity = -self.intensity
-            end
-        end
         -- <====================
     end
 
@@ -365,7 +353,7 @@ for example `anim.Hurt()`, `anim.Update(dt)`, `anim.SetFace(3)`.
 !!! example "Function Methods"
     - `New(pos)` The animation's position, returns an independent plain-table instance.
     - `Init(self, pos)` Animation initialization, responsible for creating the sprite and variables.
-    - `Hurt(self)` Executed when taking damage (the player's weapon sends a Hurt signal).
+    - `Hurt(self)` Executed when taking damage (the player's weapon sends a Hurt signal). Call `Sprites.HitShake(...)` for the hit wobble instead of tracking the offset yourself.
     - `OnAttack(self, data)` Executed when the attack key is pressed during calibration; `data` stores the calibration result, etc.
     - `Spare(self)` Executed when spared successfully; can produce effects like the enemy turning black.
     - `Destroy(self)` Executed once when killed, can be used for effects like turning to dust.
@@ -454,18 +442,6 @@ function MyMonster.Update(self, dt)
     --   if (self.dead) then                        -- HP hit 0 and killable
     --       self.sprite:SetAnimation({"death_0.png", "death_1.png"}, 0.1)
     --   end
-
-    -- Default hurt shake: knock the sprite sideways, decaying toward 0.
-    if (self.hurting) then
-        local p = self.sprite
-        p.x = self.cpos[1] + self.intensity
-        if (self.intensity > 0) then
-            self.intensity = self.intensity - 1
-            self.intensity = -self.intensity
-        elseif (self.intensity < 0) then
-            self.intensity = -self.intensity
-        end
-    end
     -- <====================
 end
 ```

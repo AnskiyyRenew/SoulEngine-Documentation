@@ -146,12 +146,14 @@ print(GetScreenScale())     -- 读出当前倍数（例如 2）
     - `Camera:setBounds(min_x, min_y, max_x, max_y)` 设置摄像机的边界，将摄像机限制在以 `(min_x, min_y)` 和 `(max_x, max_y)` 两点围成的矩形边界中。
     - `Camera:setBoundsBox(x, y, width, height)` 设置摄像机的边界，限制在一个**以 `(x, y)` 为中心**、 `width × height` 大小的矩形里。
     - `Camera:unBounds()` 解除摄像机的所有边界。
-    - `Camera:reset()` 把摄像机整个恢复成出生状态（位置、视图、缩放、角度、边界全部重置）。
+    - `Camera:reset()` 把摄像机整个恢复成出生状态（位置、视图、缩放、角度、边界全部重置，进行中的震动一并停止）。
     - `Camera:setAngle(r)` 设置摄像机的角度。
     - `Camera:shake(mag, duration, decay)` 发出一个摄像机震动任务。
         - `mag` 最大振幅。
-        - `duration` 震动持续时长。
+        - `duration` 震动持续时长，单位为帧，至少为 `1` 。
         - `decay` 是否随着时间增加而减弱震动。
+
+        震动结束后画布不会留下偏移：无论 `decay` 为何，倒计时归零的那一帧偏移即回到 `0` 。
 
 关于新建摄像机：<br>
 新建的摄像机不会被使用，除非修改 `main.lua` ，不再由单独的 `Camera` 主摄像机确定偏移与缩放。

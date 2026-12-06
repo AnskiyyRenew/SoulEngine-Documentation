@@ -1,5 +1,6 @@
 ---
 title: 商店
+icon: material/update
 ---
 
 商店是**一个独立的场景**，不是叠在主世界上的页面。玩家走到商店门口时切场景进去，出来时切回 `DATA.room` 。
@@ -147,6 +148,22 @@ return scene
     - `shop.GetAmount(id)` 读库存，无限时返回 `math.huge` 。
     - `shop.IsSoldOut(id)` 库存是不是 `<= 0` 。
         - 售罄的商品留在货架上，但行尾会多一个 `Overworld.Shop.Text.SoldOut`（`已售罄`），选中它按确认只播放音效，不扣钱。
+
+!!! example "一次性设置单个商品"
+    `shop.Set(id, attr)` 会把商品加入货架（`attr.goods = false` 时不加入），并一次性设置全部单商品字段：
+
+    ```lua
+    shop.Set("CrabApple", {
+        amount = 4,
+        buy = 7,
+        sell = 3,
+        opinion = "I\nmade\nthis.",
+        intro = "+20 HP",
+        refusal = "* I don't need %s.",
+    })
+    ```
+
+    可用键：`amount`（`false` 恢复无限库存）、`buy` / `buy_price`、`sell` / `sell_price`、`opinion` / `buy_opinion`、`sell_opinion`、`intro` / `introduction`、`refusal` / `cannot_sell`、`goods`。未写的键保持原值。下面的单项 setter 仍然可用，也可以和它混用。
 
 !!! example "价格"
     - `shop.SetBuyPrice(id, price)` 设置买入价。

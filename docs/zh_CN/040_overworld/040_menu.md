@@ -1,5 +1,6 @@
 ---
 title: 菜单 · 存档 · 箱子
+icon: material/update
 ---
 
 主世界中弹出并覆盖画面的界面已由引擎实现，直接调用即可。
@@ -40,8 +41,8 @@ title: 菜单 · 存档 · 箱子
     背包为空时在 `ITEM` 上按确认是 no-op ，停留在 `idle` 页，不打开空列表。
 
 !!! tip "启用 CELL 页面的条件"
-    `DATA.player.getcell = true` 之后菜单才会出现第三项。<br>
-    `stat.lua` 顶层已写入 `DATA.player.getcell = true` ，默认关闭该项时改为 `false` 。
+    `DATA.player.getcell` 为 `true` 时菜单才会出现第三项。<br>
+    模板在 `Game/Logics/init.lua` 中默认写 `true` ，改为 `false` 即可隐藏该页。
 
 ![OW-05](../img/040_overworld/ow_05_menu.png)
 

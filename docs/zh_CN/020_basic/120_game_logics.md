@@ -1,5 +1,6 @@
 ---
 title: 游戏逻辑与世界规则
+icon: material/update
 ---
 
 `Game/Logics/` 存放**仅属于当前游戏的内容**：世界的初始状态、等级成长方式、剧情开关、箱子内容。修改这里**不需要改动引擎**。
@@ -40,23 +41,25 @@ CHEST = DATA.chests
 local path = (...):match("(.-)[^%.]+$")
 local logic = {}
 
-Global.SetVariable("FUN", math.random(0, 100))   -- ① 顶层就能设全局变量
-
 logic = { ... }            -- ② 世界的默认状态（玩家、位置、背包…）
 logic.flags   = { ... }    -- ③ 剧情开关
 logic.chests  = { ... }    -- ④ 箱子里有什么
 logic.lv_data = { ... }    -- ⑤ 世界规则：等级曲线
 
 -- Global.DeleteSaveVariable("Overworld")          -- ⑥ 调试时强制开新档
-if (Global.GetSaveVariable("Overworld")) then
-    logic = Global.GetSaveVariable("Overworld")    -- ⑦ 存过档就用存档那份
+local saved = Global.GetSaveVariable("Overworld")
+if (saved) then
+    merge_missing(logic, saved)                    -- ⑦ 补齐存档缺失的字段
+    logic = saved
+else
+    Global.SetVariable("FUN", math.random(0, 100)) -- ① 只在新档时重摇
 end
 
 return logic
 ```
 
-- **①** 顶层可以直接设全局变量。 `FUN` 对应 UNDERTALE 中的有趣度，每次开新档重新随机。
-- **⑦** 存在存档时整份替换默认值，因此**修改 Logics 后未生效**由该逻辑导致，见 [Overworld → 初始化与场景骨架](../040_overworld/000_init.md) 里的 `DATA` 一节。调试时可注释该语句，或用 **⑥** 直接删除存档。
+- **①** 顶层可以直接设全局变量。 `FUN` 对应 UNDERTALE 中的有趣度，只在新档时重新随机。
+- **⑦** 存在存档时会用默认值补齐缺失字段，但存档里已有的值优先。修改存档已包含的值仍需删除存档（⑥）或单独迁移，见 [Overworld → 初始化与场景骨架](../040_overworld/000_init.md) 里的 `DATA` 一节。
 
 ---
 
@@ -195,13 +198,13 @@ logic.chests = {
 
 ## 新增字段时的注意事项
 
-!!! warning "旧存档不包含新字段"
-    存档按**整张表**保存。为 `player` 新增 `sanity = 100` 后，此前保存的存档中该字段为 `nil` 。<br>
-    读取时可提供默认值（ `DATA.player.sanity or 100` ），或在开发期删除存档重开。
+!!! note "旧存档会自动补齐新字段"
+    存档表会与本文件的默认表合并：缺失的标量与 map 字段从 `logic` 补入，因此给 `player` 新增 `sanity = 100` 后，旧存档会自动获得该值。<br>
+    数组与集合型表（ `player.items` 、 `player.cells` 、 `lv_data` 、 `chests` ）保留存档中的值；清空过的背包或箱子不会被默认内容重新填回。需要强制换值时应清档或单独迁移。
 
-!!! warning "`getcell` 被引擎强制打开了"
-    `player.getcell` 在 Logics 里写的是 `false` ，但 `Scripts/Libraries/Overworld/stat.lua` 顶层有一句 `DATA.player.getcell = true` 会把它覆盖掉。<br>
-    因此 CELL（电话）菜单默认处于开启状态，修改 Logics 中的该字段不生效。
+!!! tip "`getcell` 控制 CELL 菜单"
+    `player.getcell` 直接读取 `DATA` ；模板默认写 `true` ，因此电话联系人页默认可用。<br>
+    在 Logics 中改为 `false` 即可隐藏第三个菜单页。
 
 ---
 

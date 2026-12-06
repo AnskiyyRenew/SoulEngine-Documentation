@@ -1,5 +1,6 @@
 ---
 title: Bullet Library
+icon: material/update
 ---
 
 The bullet library is ready-made parts that encapsulate the original game's bones, walls, and blasters.
@@ -235,5 +236,5 @@ The file names inside the folder are **fixed** and cannot be changed:
 
 !!! warning "`bones.Clear()` Won't Run Itself"
     Across the whole library, `bones.Clear()` **only has a definition, no caller** — the engine won't call it for you at the end of the turn.<br>
-    Normally it's invisible, because you stuffed the bones into `wave.objects`, and `EndWave()` destroys everything in that table one by one (each bone object's own `Destroy()` also tears down its parts).<br>
-    But if you **didn't** stuff the bones into `wave.objects`, or there are long-lived walls, you need to call `bones.Clear()` at the right time yourself. It only clears this library's own internal list, and won't touch other libraries.
+    Normally it's invisible, because you registered the bones into `wave.objects` with `wave.Add`, and `EndWave()` destroys everything in that table one by one (each bone object's own `Destroy()` also tears down its parts).<br>
+    But if you **didn't** register the bones with `wave.Add`, or there are long-lived walls, you need to call `bones.Clear()` at the right time yourself. It only clears this library's own internal list, and won't touch other libraries.

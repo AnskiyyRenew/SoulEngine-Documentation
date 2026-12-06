@@ -1,5 +1,6 @@
 ---
 title: 战斗初始化
+icon: material/update
 ---
 
 ---
@@ -111,7 +112,9 @@ Layers.new_layer("TOP", 1000)
     return encounter
     ```
 
-通过一个 `encounter` 表来定义游戏主体，下面介绍 `encounter` 表所拥有的属性和方法：
+通过一个 `encounter` 表来定义游戏主体。战斗开始前，`Battle.SetGame` 会补齐敌人缺失的字段：`name` 回退到 `id`，`hp` 回退到 `maxhp`，`dmg_float` 为 `2`，`gold` / `exp` 为 `0`，`show_hpbar` / `canspare` / `killable` 为 `true`，`position` 为 `{320, 240}`，`actions` 为空表；`maxdamage` 缺失时按 `0` 处理并打印警告。通常只需显式填写 `id`、`maxhp` 和 `maxdamage`。
+
+下面介绍 `encounter` 表所拥有的属性和方法：
 
 !!! example "遭遇表属性"
     - `narration` 玩家回合时战斗框内打出的旁白文本，目前这里使用了 `本地化` 操作获取文本，可以直接写中文或英文，支持直接显示。
@@ -267,9 +270,6 @@ anim.cpos[1] = 100     -- 位置本身就是实例上的普通字段，直接读
         self.x = 0
         self.y = 0
         self.elements = {}
-        self.hurting = false
-        self.hurttime = 0
-        self.intensity = 16
         MyMonster.Init(self, pos)
 
         -- 必写：把本模块的函数绑到实例上，调用方才能写 `anim.Hurt()`
@@ -288,8 +288,8 @@ anim.cpos[1] = 100     -- 位置本身就是实例上的普通字段，直接读
     end
 
     function MyMonster.Hurt(self)
-        self.hurting = true
-        self.intensity = 16
+        -- 受击：先向右弹开 10px，再由阻尼弹簧拉回，摆动衰减后停住
+        Sprites.HitShake(self.sprite, 1, 0, 10, 0.5, 0.1)
     end
 
     --- OPTIONAL: called the moment an attack is LAUNCHED at this enemy, before the
@@ -320,18 +320,6 @@ anim.cpos[1] = 100     -- 位置本身就是实例上的普通字段，直接读
         --   if (self.dead) then                        -- HP hit 0 and killable
         --       self.sprite:SetAnimation({"death_0.png", "death_1.png"}, 0.1)
         --   end
-
-        -- Default hurt shake: knock the sprite sideways, decaying toward 0.
-        if (self.hurting) then
-            local p = self.sprite
-            p.x = self.cpos[1] + self.intensity
-            if (self.intensity > 0) then
-                self.intensity = self.intensity - 1
-                self.intensity = -self.intensity
-            elseif (self.intensity < 0) then
-                self.intensity = -self.intensity
-            end
-        end
         -- <====================
     end
 
@@ -365,7 +353,7 @@ anim.cpos[1] = 100     -- 位置本身就是实例上的普通字段，直接读
 !!! example "函数方法"
     - `New(pos)` 动画的位置，返回一张独立的普通表实例。
     - `Init(self, pos)` 动画初始化，负责创建贴图和变量。
-    - `Hurt(self)` 受伤的时候会执行（玩家武器发出Hurt信号）。
+    - `Hurt(self)` 受伤的时候会执行（玩家武器发出Hurt信号）。受击抖动直接调 `Sprites.HitShake(...)` ，不需要自己维护位移。
     - `OnAttack(self, data)` 校准的时候按下攻击键则会执行，data存储校准结果等。
     - `Spare(self)` 成功饶恕时会执行，可以制作如敌人变黑等效果。
     - `Destroy(self)` 被杀死时会执行一次，可以用来制作化尘等操作。
@@ -453,18 +441,6 @@ function MyMonster.Update(self, dt)
     --   if (self.dead) then                        -- HP hit 0 and killable
     --       self.sprite:SetAnimation({"death_0.png", "death_1.png"}, 0.1)
     --   end
-
-    -- Default hurt shake: knock the sprite sideways, decaying toward 0.
-    if (self.hurting) then
-        local p = self.sprite
-        p.x = self.cpos[1] + self.intensity
-        if (self.intensity > 0) then
-            self.intensity = self.intensity - 1
-            self.intensity = -self.intensity
-        elseif (self.intensity < 0) then
-            self.intensity = -self.intensity
-        end
-    end
     -- <====================
 end
 ```

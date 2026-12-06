@@ -1,5 +1,6 @@
 ---
 title: Initialization and Scene Skeleton
+icon: material/update
 ---
 
 An Overworld scene is very thin — it only does three things: load the Map, play music, and push `Overworld` every frame.
@@ -110,13 +111,13 @@ There are also two global functions:
 
 !!! example "Global functions"
     - `GetRelativePos(x, y)` converts "screen coordinates" into "world coordinates that follow the camera". Essential when making your own UI.
-    - `SpawnBlock(x, y, width, height, thickness)` draws a white-bordered black-filled box and returns a block object with `Destroy()`.
+    - `SpawnBlock(x, y, width, height, thickness)` draws a white-bordered black-filled box. The returned block exposes `Destroy()`, `Hide()`, `Show()`, `UpdatePos(x, y)`, plus its `white` / `black` sprites for tinting.
 
 ---
 
 ## DATA: Save Data
 
-`DATA` is the save itself. It comes from `Game/Logics/init.lua`; if a save exists, the saved copy is used directly.
+`DATA` is the save itself. It comes from `Game/Logics/init.lua`; if a save exists, it is merged with the defaults there (missing fields are filled, existing values win).
 
 Below are the engine's default values (the original contents of `Game/Logics/init.lua`):
 
@@ -140,7 +141,7 @@ logic = {
             "ButterscotchPie",
             "PunchCard"
         },
-        getcell = false,       -- whether the CELL menu is unlocked
+        getcell = true,        -- whether the CELL menu is unlocked
         cells = {              -- phone contacts
             {id = "Toriel_1", name = "Call Mom"},
             -- ...
@@ -171,8 +172,8 @@ logic = {
     The engine itself does not ship this file, so **deleting or renaming it will crash directly**. To reset the save, delete the save variable first, not the file.
 
 !!! tip "Changed Logics but nothing took effect?"
-    At the end of `Game/Logics/init.lua` there is a snippet: if `Global.GetSaveVariable("Overworld")` exists, the entire `logic` is replaced with the saved copy — your changed defaults will be completely skipped. <br>
-    When debugging, comment out those two lines, or delete the save variable first.
+    At the end of `Game/Logics/init.lua`, an existing save is merged with the defaults: missing fields are filled, but saved values still win. Changing a value that the save already contains will therefore not take effect. <br>
+    When debugging, delete the save variable first, or change the value through code.
 
 ---
 
@@ -231,7 +232,8 @@ The inventory only stores **id strings**; the name and color are looked up via `
     - `Overworld.Draw()` draws; currently an empty implementation, left for you to draw the HUD.
     - `Overworld.Clear()` destroys everything and clears the cache.
     - `Overworld.SetMusic(mpath)` plays music.
-    - `Overworld.CalcNextEXP()` returns how much EXP is still needed for the next level.
+    - `Overworld.CalcNextEXP()` returns how much EXP is still needed for the next level; at max level it returns `0`.
+    - `Overworld.GetEncounterFlag()` returns the kill-counter flag passed to `InitEncounter`, or `nil` before it is called.
 
 !!! example "Overworld properties"
     - `Overworld.map` the map module.

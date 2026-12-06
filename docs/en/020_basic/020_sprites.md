@@ -1,5 +1,6 @@
 ---
 title: Sprites
+icon: material/update
 ---
 
 All art assets are handled through the Sprite library.
@@ -134,9 +135,67 @@ All the above are methods of "a certain sprite"; the following are attached to t
     - `Sprites.CreateSpriteQuad(path, quad, layer)` Creates a sprite taking only the block specified by `quad` from the image; `quad` is filled as `{x = , y = , width = , height = }`. Useful for tileset cropping.
     - `Sprites.MultiDust(sprs, sound, remove, time)` Turns a **whole group** of sprites into dust together, diffusing across the bounding box, more natural than calling `Dust` one by one.
     - `Sprites.ShakeSprite(sprite, magnitude, duration, speed)` Shakes the sprite for a period of time. `magnitude` can be a number or `{x = , y = }`.
+    - `Sprites.HitShake(sprite, dirx, diry, power, duration, damping)` Hit wobble: the sprite is thrown `power` pixels along `dirx` / `diry` at once, then pulled back by a damped spring with a single overshoot. Defaults are `(1, 0, 10, 0.5, 0.1)`. The offset is draw-time only, so the sprite's coordinates are untouched. The parameter table and the curve are in the next section, "Hit Shake".
     - `Sprites.ShadowSprite(sprite, target_scale, duration, speed)` Generates a shadow that follows the sprite and scales up while fading out; returns that shadow sprite object.
     - `Sprites.GetCacheInfo()` Returns `(cache count, detail list)`, useful to see who is currently in the image cache.
     - `Sprites.CleanupCache()` Manually runs an LRU cleanup (under the normal flow the engine runs it automatically per `OPT_LRU_SPRITES`).
+
+---
+
+## Hit Shake
+
+The offset produced by `Sprites.HitShake` comes from the closed-form solution of a damped oscillator: the sprite is pushed `power` pixels along `dirx` / `diry` at the instant of the hit, then a spring pulls it back, overshoots once and settles. The offset is added at draw time only; the sprite's own `x` / `y` stay untouched, so it never collides with `MoveTo`, tweens or physics.
+
+```lua
+Sprites.HitShake(self.sprite, 1, 0)             -- all defaults: 10 pixels to the right, 0.5 s
+Sprites.HitShake(self.sprite, 1, -0.3, 12)      -- 12 pixels up and to the right
+```
+
+The direction vector is normalized, so `(1, -0.3)` behaves the same as any proportional form of it; no need to compute the length.
+
+### Parameters and Curve Shape
+
+The table assumes `power = 10` and `duration = 0.5`:
+
+| `damping` | Overshoot | Round trips in 0.5 s | Period |
+| --- | --- | --- | --- |
+| `0.05` | 85% | 12.7 | 0.039 s |
+| `0.10` | 73% | 6.3 | 0.079 s |
+| `0.20` | 53% | 3.1 | 0.160 s |
+| `0.35` | 31% | 1.7 | 0.293 s |
+| `0.50` | 16% | 1.1 | 0.453 s |
+
+- Overshoot and round-trip count depend on `damping` alone. `duration` only changes the speed: doubling it doubles both the period and the decay time, so the number of swings stays the same.
+- `damping` is clamped to `0.05` .. `0.95`; above `0.5` the reverse overshoot is no longer pronounced.
+- The residual offset at the end of `duration` is about 1.8% of the peak, then it snaps to zero.
+- The offset is sampled per frame. At `damping = 0.1` the period is 0.079 s, so a 30 fps frame covers only about 2.4 frames per cycle and the largest offset seen on screen can fall short of the curve peak; tune against 60 fps or higher.
+
+### Formula and Manual Tuning
+
+The engine evaluates this curve directly every frame, with `t` the seconds elapsed since the hit:
+
+```
+x(t) = P * e^(-z*w*t) * (cos(d*t) + z/sqrt(1-z^2) * sin(d*t))
+w = 4 / (z * T)
+d = w * sqrt(1 - z^2)
+```
+
+`P` is `power`, `T` is `duration`, `z` is `damping`. At `t = 0` the offset is at its maximum `P` with zero velocity; the first trough falls at `t = pi/d` with magnitude `P * e^(-z*pi/sqrt(1-z^2))`.
+
+Paste the following into the expression list of [Desmos](https://www.desmos.com/calculator), or enter it line by line in the input bar of [GeoGebra](https://www.geogebra.org/calculator); editing the `P`, `T` and `z` lines updates the curve immediately:
+
+```
+P = 10
+T = 0.5
+z = 0.1
+w = 4 / (z * T)
+d = w * sqrt(1 - z^2)
+y = P * e^(-z*w*x) * (cos(d*x) + z/sqrt(1-z^2) * sin(d*x))
+y = P * e^(-z*w*x) / sqrt(1 - z^2)
+y = -P * e^(-z*w*x) / sqrt(1 - z^2)
+```
+
+The horizontal axis `x` is time in seconds, the vertical axis is pixels. The last two lines are the envelope, which bounds the overshoot.
 
 ---
 

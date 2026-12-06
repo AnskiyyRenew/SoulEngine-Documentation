@@ -1,5 +1,6 @@
 ---
 title: 第一场战斗
+icon: material/update
 ---
 
 本页是路线 A：从零做出一场能打的战斗。读完并做完本页，敌人会显示在屏幕上，可以完成一次攻击结算与一个敌人回合。
@@ -101,6 +102,9 @@ return encounter
 | `wave` | 敌人回合使用的波次文件名，不带扩展名 |
 | `player` | 玩家的名字、等级与血量 |
 | `items` | 战斗中的背包，ITEM 菜单读它 |
+
+!!! tip "可省略的敌人字段"
+    `hp`、`dmg_float`、`show_hpbar`、`gold`、`exp`、`defensetext`、`misstext`、`canspare`、`killable`、`position` 都可以省略，由 `Battle.SetGame` 补齐（见[战斗初始化](../030_battle_system/000_init.md)）。通常只需填写 `id`、`maxhp` 和 `maxdamage`。
 
 !!! warning "`animation` 指向的文件必须存在"
     `require("Game.Animations.Poseur")` 对应 `Game/Animations/Poseur.lua` 。文件缺失时整个遭遇无法加载。<br>

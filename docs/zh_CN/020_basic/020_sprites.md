@@ -1,5 +1,6 @@
 ---
 title: 贴图
+icon: material/update
 ---
 
 所有的美术资源都将使用贴图库来完成。
@@ -134,9 +135,67 @@ title: 贴图
     - `Sprites.CreateSpriteQuad(path, quad, layer)` 只取图片里 `quad` 指定的一块来创建贴图，`quad` 填 `{x = , y = , width = , height = }` 。用于图集（tileset）裁切。
     - `Sprites.MultiDust(sprs, sound, remove, time)` 让**一整组**贴图一起化成尘埃，整体按包围盒扩散，无需逐张调用 `Dust` 。
     - `Sprites.ShakeSprite(sprite, magnitude, duration, speed)` 让贴图抖动一段时间。`magnitude` 可以是一个数，也可以是 `{x = , y = }` 。
+    - `Sprites.HitShake(sprite, dirx, diry, power, duration, damping)` 受击抖动：沿 `dirx` / `diry` 方向瞬间弹开 `power` 像素，再由阻尼弹簧拉回，反向过冲后停住。默认 `(1, 0, 10, 0.5, 0.1)` 。偏移只在绘制时施加，不改动贴图坐标。参数表与曲线见下一节「受击抖动」。
     - `Sprites.ShadowSprite(sprite, target_scale, duration, speed)` 生成一个跟着贴图放大淡出的影子，返回该影子贴图对象。
     - `Sprites.GetCacheInfo()` 返回 `(缓存数量, 明细列表)` ，用于查看当前图片缓存的内容。
     - `Sprites.CleanupCache()` 手动跑一次 LRU 清理（正常流程下引擎会按 `OPT_LRU_SPRITES` 自动跑）。
+
+---
+
+## 受击抖动
+
+`Sprites.HitShake` 的位移来自一个阻尼振子的解析解：受击瞬间贴图沿 `dirx` / `diry` 方向被推开 `power` 像素，随后由弹簧拉回，反向过冲后停住。偏移只在绘制时叠加，贴图自身的 `x` / `y` 不改动，因此不与 `MoveTo` 、补间、碰撞互相覆盖。
+
+```lua
+Sprites.HitShake(self.sprite, 1, 0)             -- 全部取默认值：向右 10 像素、0.5 秒
+Sprites.HitShake(self.sprite, 1, -0.3, 12)      -- 向右上方推开 12 像素
+```
+
+方向向量会归一化，`(1, -0.3)` 与等比例的其他写法结果相同，不必自己算长度。
+
+### 参数与曲线形状
+
+下表以 `power = 10` 、`duration = 0.5` 为例：
+
+| `damping` | 反向过冲 | 0.5 秒内往返次数 | 周期 |
+| --- | --- | --- | --- |
+| `0.05` | 85% | 12.7 | 0.039 秒 |
+| `0.10` | 73% | 6.3 | 0.079 秒 |
+| `0.20` | 53% | 3.1 | 0.160 秒 |
+| `0.35` | 31% | 1.7 | 0.293 秒 |
+| `0.50` | 16% | 1.1 | 0.453 秒 |
+
+- 过冲幅度与往返次数只由 `damping` 决定。`duration` 只改变快慢：时长加倍时周期与衰减时间同时加倍，摆动次数不变。
+- `damping` 会被夹到 `0.05` 至 `0.95` 之间；`0.5` 以上不再出现明显的反向过冲。
+- `duration` 结束时残余位移约为峰值的 1.8% ，随后归零。
+- 位移按帧采样。`damping = 0.1` 时周期为 0.079 秒，30 fps 下每个周期只有约 2.4 帧，屏幕上出现的最大位移可能低于曲线峰值；调参时以 60 fps 及以上的表现为依据。
+
+### 公式与手动调参
+
+引擎每帧直接取下面这条曲线的值，`t` 为受击之后经过的秒数：
+
+```
+x(t) = P * e^(-z*w*t) * (cos(d*t) + z/sqrt(1-z^2) * sin(d*t))
+w = 4 / (z * T)
+d = w * sqrt(1 - z^2)
+```
+
+`P` 为 `power` ，`T` 为 `duration` ，`z` 为 `damping` 。`t = 0` 时位移为最大值 `P` 且初速为 0，第一个谷值出现在 `t = pi/d` ，幅度为 `P * e^(-z*pi/sqrt(1-z^2))` 。
+
+在 [Desmos](https://www.desmos.com/calculator) 的表达式列表整段粘贴以下内容，或在 [GeoGebra](https://www.geogebra.org/calculator) 的输入栏逐行输入，改动 `P` 、`T` 、`z` 三行即可看到结果：
+
+```
+P = 10
+T = 0.5
+z = 0.1
+w = 4 / (z * T)
+d = w * sqrt(1 - z^2)
+y = P * e^(-z*w*x) * (cos(d*x) + z/sqrt(1-z^2) * sin(d*x))
+y = P * e^(-z*w*x) / sqrt(1 - z^2)
+y = -P * e^(-z*w*x) / sqrt(1 - z^2)
+```
+
+横轴 `x` 即时间（秒），纵轴为像素。后两行为包络线，用于确认过冲的上界。
 
 ---
 

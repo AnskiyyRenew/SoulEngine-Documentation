@@ -1,5 +1,6 @@
 ---
 title: Encounter
+icon: material/update
 ---
 
 Overworld encounters are the "walk enough steps and bump into a monster" kind: the player accumulates a timer with each step, and when it fills, plays a `!` animation then switches to the Battle scene.
@@ -112,7 +113,7 @@ Use `Scripts/Scenes/Battle/scene_battle_ow.lua` as the encounter target anyway: 
 !!! example "Encounter-related globals"
     - `OVERWORLD_ENCOUNTER_BATTLE` `{Battle scene name, Encounter file name}`, written by `SetBattleScene`.
     - `OVERWORLD_NOBODYCAME` whether in the "nobody came" state.
-    - `FLAG_KILLING_COUNTER` the kill-counter switch name currently used for encounters, written by `InitEncounter`.
+    - `FLAG_KILLING_COUNTER` the kill-counter switch name, written by `InitEncounter` for compatibility. `Overworld.GetEncounterFlag()` is the explicit accessor the bundled animation uses.
     - `Battle.EXP` / `Battle.GOLD` this Battle's earnings, cleared to zero after being written back.
 
 To write your own battle scene, copy `scene_battle_ow.lua` — but the hand-off itself is no longer something you can forget; it runs in the engine.

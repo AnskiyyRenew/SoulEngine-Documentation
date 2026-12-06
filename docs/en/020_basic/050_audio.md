@@ -1,5 +1,6 @@
 ---
 title: Audio
+icon: material/update
 ---
 
 In the engine, audio is divided into two categories:
@@ -61,6 +62,24 @@ Use `Audio.PlayMusic(path, volume, loop)` to play a sound effect; the path start
 
     ```lua
     Audio.PlayMusic("mus_gameover.ogg")
+    ```
+
+### Playing with an Explicit Load Mode
+
+`Audio.Play(path, mode, volume, loop)` drops the sound/music distinction: `mode` alone selects the load type, and the call loads the file, applies volume and looping, and starts playback.
+
+- `path` Audio path, needs the extension.
+- `mode` Load mode, `"stream"` or `"static"`; `"static"` when omitted.
+- `volume` The volume when playing; falls back to the engine volume of the matching channel.
+- `loop` Whether to loop; not looped by default.
+
+`"stream"` searches `Resources/Music/` first and `"static"` searches `Resources/Sounds/` first; when the file is missing there, the other folder is used, so a long track kept in Sounds still streams.<br>
+The volume channel follows the load mode: `"stream"` uses `Master × Music` and `"static"` uses `Master × Sounds`.
+
+!!! example "Playing with an explicit load mode"
+
+    ```lua
+    Audio.Play("amb_rain.ogg", "stream", 0.8, true)
     ```
 
 ### Querying Music

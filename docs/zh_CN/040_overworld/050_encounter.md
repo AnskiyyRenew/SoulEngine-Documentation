@@ -1,5 +1,6 @@
 ---
 title: 遇敌
+icon: material/update
 ---
 
 主世界的遇敌采用累积步数触发：玩家每移动一步累加计时，达到阈值后播放一段 `!` 动画，再切换到战斗场景。
@@ -113,7 +114,7 @@ ow.SetBattleScene("Battle.scene_battle_ow", "Poseur")
 !!! example "遇敌相关全局量"
     - `OVERWORLD_ENCOUNTER_BATTLE` `{战斗场景名, 遭遇文件名}` ，由 `SetBattleScene` 写入。
     - `OVERWORLD_NOBODYCAME` 是否处于"没人来"状态。
-    - `FLAG_KILLING_COUNTER` 当前遇敌用的击杀计数开关名，由 `InitEncounter` 写入。
+    - `FLAG_KILLING_COUNTER` 击杀计数开关名，由 `InitEncounter` 写入以保持兼容；内置动画改用显式的 `Overworld.GetEncounterFlag()` 。
     - `Battle.EXP` / `Battle.GOLD` 本场战斗的收益，写回后会被清零。
 
 自定义战斗场景时可参照 `scene_battle_ow.lua` 实现，数据交接由引擎完成。

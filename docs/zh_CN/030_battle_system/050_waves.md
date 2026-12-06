@@ -74,10 +74,12 @@ return wave
 ## 波次可用方法
 
 !!! example "波次方法"
-    - `EndWave()` 结束本回合。会销毁 `wave.objects` 里的所有对象、清掉 `wave.Import` 导入过的库缓存，并把 `ENDED` 置为 `true` 。
+    - `EndWave()` 结束本回合。会销毁 `wave.objects` 里的所有对象、清掉 `wave.Import` 导入过的库缓存，并把 `ENDED` 置为 `true` 。已结束的回合重复调用不会再执行销毁。
     - `Import(path)` 导入一个引擎库，出错时仅打印错误信息，不中断运行。
         - `path` 库路径，例如 `"Attacks.Bones"` 。
-    - `objects` 存放本回合创建对象的表。 `EndWave` 会自动销毁其中的所有对象，无需手动清理。
+    - `Add(obj)` 把对象登记进 `wave.objects` ，返回 `obj` 本身。登记后该对象每次调用 `Destroy()` 都会先把自己从表中摘掉，因此无需在 `Destroy` 里遍历清理。
+    - `Remove(obj)` 只把对象从 `wave.objects` 摘除，不销毁它。对象不在表中时返回 `false` 。
+    - `objects` 存放本回合创建对象的表。用 `Add` 登记的对象在销毁时自动出表；用 `table.insert` 直接放入的对象只在 `EndWave` 时被销毁。
     - `Update(dt)` **由波次文件定义**，引擎每帧调用。
     - `ENDED` 本回合是否已结束（引擎会读它）。
 
@@ -116,7 +118,7 @@ local mask  = Masks.New("rectangle", 320, 320, 155, 130, 0, 0)
 -- 一根从上边掉下来的骨头
 local bone = bones.New2D("sans", 40, {320, 180}, 0, {0, 2})
 bone:SetStencils({mask})
-table.insert(wave.objects, bone)
+wave.Add(bone)
 
 function wave.Update(dt)
     mask:Follow(Arena.black)
@@ -144,11 +146,36 @@ bullet:Scale(2, 2)
 bullet:MoveTo(320, 240)
 bullet:SetStencils({mask})
 bullet.isBullet = true
-table.insert(wave.objects, bullet)
+wave.Add(bullet)
 ```
 
-!!! warning "需将弹幕加入 wave.objects"
-    未加入时， `EndWave` 不会销毁该弹幕，它会保留在屏幕上，下一个回合仍然可见。
+!!! warning "需将弹幕登记进 wave.objects"
+    - 用 `wave.Add(bullet)` 登记：弹幕自行 `Destroy()` 时会立即从 `wave.objects` 中摘除。
+    - 只 `table.insert(wave.objects, bullet)` ：`EndWave` 仍会销毁它，但它在回合中途销毁后仍留在表里，直到回合结束。
+    - 两者都没做：`EndWave` 不会销毁该弹幕，它会保留在屏幕上，下一个回合仍然可见。
+
+---
+
+## 对象的自动剔除
+
+`wave.Add(obj)` 在登记时保存该对象**当时**的 `Destroy` 方法，并把 `obj.Destroy` 替换为一个包装函数：先 `wave.Remove(self)` ，再调用原来的方法。`Sprite` 的 `Destroy` 定义在共享的 `sprite_methods` 上、通过元表取得，在实例上赋同名函数即可覆盖，不影响其他弹幕。
+
+!!! warning "调用顺序"
+    `wave.Add` 保存的是**调用那一刻**的 `Destroy` 。若波次给对象写了自己的 `Destroy` ，必须先赋值再登记：
+
+    ```lua
+    bullet.Destroy = function (self)
+        -- 自定义收尾，例如生成碎片
+    end
+    wave.Add(bullet)          -- 正确：包装的是上面这个函数
+    ```
+
+    反过来先 `Add` 后赋值，包装函数会被新值覆盖，自动摘除随之失效。
+
+!!! note "约束"
+    - 不要缓存 `wave.objects` 的引用。 `Battle` 在进入与离开回合时会直接把 `Battle._wave.objects` 换成新表，任何位置都应现读 `wave.objects` 。
+    - 同一个对象重复 `Destroy()` 只会执行一次销毁（包装函数内部有标记）。
+    - 适用对象不限于 `Sprite` ：任何带 `Destroy` 方法的表都可以登记。
 
 ---
 
@@ -169,7 +196,7 @@ table.insert(wave.objects, bullet)
     local function phase1()
         local b = bones.New2D("sans", 40, {math.random(220, 420), 200}, 0, {0, 3})
         b:SetStencils({Arena.mask and {Arena.mask} or {}})
-        table.insert(wave.objects, b)
+        wave.Add(b)
     end
 
     function wave.Update(dt)

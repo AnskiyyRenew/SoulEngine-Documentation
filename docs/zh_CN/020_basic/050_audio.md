@@ -1,5 +1,6 @@
 ---
 title: 音频
+icon: material/update
 ---
 
 引擎中，音频被分为两类：
@@ -61,6 +62,24 @@ title: 音频
 
     ```lua
     Audio.PlayMusic("mus_gameover.ogg")
+    ```
+
+### 指定加载方式播放
+
+`Audio.Play(path, mode, volume, loop)` 不区分音效与音乐，由 `mode` 直接决定加载方式，并在一次调用中完成加载、设置音量与循环、开始播放。
+
+- `path` 音频路径，需要带后缀。
+- `mode` 加载方式，`"stream"` 或 `"static"`；省略时按 `"static"` 处理。
+- `volume` 播放时的音量大小，省略时取引擎音量中对应通道的值。
+- `loop` 是否循环，默认不循环。
+
+`"stream"` 先在 `Resources/Music/` 查找，`"static"` 先在 `Resources/Sounds/` 查找；该目录下没有对应文件时改用另一目录，因此放在 Sounds 里的长音频同样可以流式播放。<br>
+音量通道随加载方式走：`"stream"` 取 `Master × Music`，`"static"` 取 `Master × Sounds`。
+
+!!! example "指定加载方式播放"
+
+    ```lua
+    Audio.Play("amb_rain.ogg", "stream", 0.8, true)
     ```
 
 ### 查询音乐

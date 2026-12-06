@@ -1,5 +1,6 @@
 ---
 title: 弹幕库
+icon: material/update
 ---
 
 弹幕库提供原版中骨头、骨墙、追踪炮的封装实现。
@@ -235,5 +236,5 @@ Blasters = ImportFile("Attacks.Blasters")
 
 !!! warning "`bones.Clear()` 不会被自动调用"
     全库里 `bones.Clear()` **只有定义、没有调用者**，引擎不会在回合结束时调用它。<br>
-    通常不易察觉，是因为骨头被加入了 `wave.objects` ， `EndWave()` 会逐个销毁该表中的对象（骨头对象自己的 `Destroy()` 会连带拆掉部件）。<br>
-    但未将骨头加入 `wave.objects` ，或存在长期存活的墙时，需要在合适的时机自行调用 `bones.Clear()` 。该函数只清理本库的内部列表，不影响其他库。
+    通常不易察觉，是因为骨头用 `wave.Add` 登记进了 `wave.objects` ， `EndWave()` 会逐个销毁该表中的对象（骨头对象自己的 `Destroy()` 会连带拆掉部件）。<br>
+    但未登记骨头，或存在长期存活的墙时，需要在合适的时机自行调用 `bones.Clear()` 。该函数只清理本库的内部列表，不影响其他库。

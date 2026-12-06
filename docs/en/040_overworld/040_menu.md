@@ -1,5 +1,6 @@
 ---
 title: Menu · Save · Chest
+icon: material/update
 ---
 
 The Overworld's "pop-up that covers the screen" interfaces are all built by the engine — you only need to call them.
@@ -40,8 +41,8 @@ After entering `ITEM`, pressing confirm again goes to the "Use / Info / Drop" th
     With an empty inventory, confirm on `ITEM` is a no-op: it stays on the `idle` page and does not open an empty list.
 
 !!! tip "To show CELL, set getcell"
-    The third menu item only appears after `DATA.player.getcell = true`. <br>
-    `stat.lua` already has `DATA.player.getcell = true` at the top level; to disable it by default, change it to `false`.
+    The third menu item only appears while `DATA.player.getcell` is `true`. <br>
+    The template sets it to `true` in `Game/Logics/init.lua`; change that field to `false` to hide the page.
 
 ![OW-05](../img/040_overworld/ow_05_menu.png)
 

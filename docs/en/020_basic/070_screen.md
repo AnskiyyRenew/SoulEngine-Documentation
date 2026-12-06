@@ -146,12 +146,14 @@ Below are the commonly used Camera methods; some methods **already correctly use
     - `Camera:setBounds(min_x, min_y, max_x, max_y)` Sets the Camera's bounds, restricting the Camera within the rectangular bounds formed by the two points `(min_x, min_y)` and `(max_x, max_y)`.
     - `Camera:setBoundsBox(x, y, width, height)` Sets the Camera's bounds, restricting it within a rectangle **centered at `(x, y)`** of size `width × height`.
     - `Camera:unBounds()` Removes all the Camera's bounds.
-    - `Camera:reset()` Restores the Camera entirely to its birth state (position, view, scale, angle, bounds all reset).
+    - `Camera:reset()` Restores the Camera entirely to its birth state (position, view, scale, angle, bounds all reset, and any running shake stopped).
     - `Camera:setAngle(r)` Sets the Camera's angle.
     - `Camera:shake(mag, duration, decay)` Issues a Camera shake task.
         - `mag` Maximum amplitude.
-        - `duration` Shake duration.
+        - `duration` Shake duration in frames, at least `1`.
         - `decay` Whether the shake weakens over time.
+
+        The Canvas is never left offset: the shake returns to `0` on the frame it expires, whether or not `decay` is set.
 
 About creating a Camera:<br>
 A newly created Camera will not be used unless you actually modify `main.lua` so there is no longer a single `Camera` main camera determining offset and scale.

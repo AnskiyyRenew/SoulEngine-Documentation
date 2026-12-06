@@ -1,5 +1,6 @@
 ---
 title: 初始化与场景骨架
+icon: material/update
 ---
 
 主世界场景只负责三件事：载入地图、播放音乐、每帧驱动 `Overworld`。
@@ -110,13 +111,13 @@ return scene
 
 !!! example "全局函数"
     - `GetRelativePos(x, y)` 把屏幕坐标换算为跟随镜头的世界坐标。自定义 UI 时需要调用该函数。
-    - `SpawnBlock(x, y, width, height, thickness)` 画一个白边黑底的框，返回带 `Destroy()` 的块对象。
+    - `SpawnBlock(x, y, width, height, thickness)` 画一个白边黑底的框。返回的块对象带 `Destroy()`、`Hide()`、`Show()`、`UpdatePos(x, y)`，并暴露 `white` / `black` 两个 sprite 供着色。
 
 ---
 
 ## DATA：存档数据
 
-`DATA` 就是存档本身。它来自 `Game/Logics/init.lua` ，如果之前存过档则直接用存档那份。
+`DATA` 就是存档本身。它来自 `Game/Logics/init.lua` ，如果之前存过档，会与这里的默认值合并（补齐缺失字段，已有值优先）。
 
 下面是引擎默认值（ `Game/Logics/init.lua` 的原始内容）：
 
@@ -140,7 +141,7 @@ logic = {
             "ButterscotchPie",
             "PunchCard"
         },
-        getcell = false,       -- 是否开放 CELL 菜单
+        getcell = true,        -- 是否开放 CELL 菜单
         cells = {              -- 电话联系人
             {id = "Toriel_1", name = "叫妈妈"},
             -- ...
@@ -171,8 +172,8 @@ logic = {
     引擎自身不包含该文件，**删除或改名会导致崩溃**。重置存档时删除存档变量，而不是删除文件。
 
 !!! tip "修改 Logics 未生效的原因"
-    `Game/Logics/init.lua` 的最后有一段：如果 `Global.GetSaveVariable("Overworld")` 存在，就把 `logic` 整体替换为存档那份——对默认值的修改会被跳过。<br>
-    调试时注释掉那两行，或先删除存档变量。
+    `Game/Logics/init.lua` 的最后会把已有存档与默认值合并：缺失字段补齐，但存档里已有的值优先。因此修改存档中已存在的值时仍然不会生效。<br>
+    调试时可先删除存档变量，或在代码里改写该值。
 
 ---
 
@@ -231,7 +232,8 @@ db._cell_actions = {
     - `Overworld.Draw()` 绘制，目前是空实现，HUD 由场景自行绘制。
     - `Overworld.Clear()` 全部销毁并清缓存。
     - `Overworld.SetMusic(mpath)` 放音乐。
-    - `Overworld.CalcNextEXP()` 返回距离下一级还差多少 EXP。
+    - `Overworld.CalcNextEXP()` 返回距离下一级还差多少 EXP；满级时返回 `0`。
+    - `Overworld.GetEncounterFlag()` 返回传给 `InitEncounter` 的击杀计数开关名，未调用前为 `nil`。
 
 !!! example "Overworld 属性"
     - `Overworld.map` 地图模块。

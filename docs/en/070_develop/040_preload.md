@@ -28,7 +28,7 @@ The parameter is a variable number of path strings; each path is normalized to a
 | `"Sounds/ui/voice"` | The whole `Game/Resources/Sounds/ui/voice/` tree (multi-level sub-paths also work) |
 | `"Game/Resources/Music"` | Equivalent to `"Music"` |
 
-The return value is **the actual number of files handed to the loader**, which you can use to show progress in a loading screen.
+The return value is **the number of files actually handed to a loader**. A directory passed twice counts once; files whose extension is not in the dispatch table, and font files (no preload hook yet), are not counted.
 
 ### Type names in the path
 
@@ -39,7 +39,7 @@ The first segment of the path must be a resource type the engine knows:
 | `Sprites` | Sprite cache (`sprites.cache`) | [Sprites](../020_basic/020_sprites.md) |
 | `Sounds` | Sound cache (`Audio.cache`, static) | [Audio](../020_basic/050_audio.md) |
 | `Music` | Music cache (`Audio.cache`, stream) | [Audio](../020_basic/050_audio.md) |
-| `Fonts` | Font cache | Fonts |
+| `Fonts` | Skipped: fonts have no cache and no preload hook | Fonts |
 
 A non-matching type name prints a WARNING and skips that path, without crashing.
 
@@ -68,15 +68,57 @@ Run through the entire `Game/Resources/` once. Returns the number of files loade
 
 ---
 
+## Progressive loading (loading bar)
+
+`SE.Preload` blocks until every queued file is decoded, so a bar drawn by that same call only ever shows 0 % or 100 %. `SE.Preload.Begin` splits the work: the directories are walked and the work list is built when it is called (nothing is decoded yet), and each `SE.Preload.Step` decodes one time-limited slice.
+
+```lua
+local preloader = SE.Preload.Begin("Sprites/Intro", "Music/Intro")
+local finished = false
+
+function LoadingScene:update()
+    finished = SE.Preload.Step(preloader, 8)   -- at most 8 ms this frame
+    if finished then
+        switchToNextScene()
+    end
+end
+
+function LoadingScene:draw()
+    local progress = SE.Preload.GetProgress(preloader)   -- 0 .. 1
+    love.graphics.rectangle("fill", 0, 0, 320 * progress, 8)
+    love.graphics.print(("%d%%"):format(math.floor(progress * 100)), 0, 16)
+end
+```
+
+`Step` returns `true` once every queued file has been attempted, so the loop needs no separate counter.
+
+| Call | Returns | Notes |
+|---|---|---|
+| `SE.Preload.Begin(...)` | job | Same path syntax as `SE.Preload`. Builds the list, decodes nothing. |
+| `SE.Preload.BeginAll()` | job | Same, over the whole `Game/Resources/` tree. |
+| `SE.Preload.Step(job, ms)` | `done` | `ms` is a time budget; `nil` or `0` finishes the job in that one call. |
+| `SE.Preload.GetProgress(job)` | `0 .. 1` | Attempted files divided by queued files; an empty job reports `1`. |
+| `SE.Preload.IsDone(job)` | `boolean` | Also `true` after `Cancel`. |
+| `SE.Preload.Finish(job)` | `integer` | Blocking form of the same job; returns the number of queued files. |
+| `SE.Preload.Cancel(job)` | — | Drops the remaining files; those already decoded stay cached. |
+
+A job is a plain table and stays readable while it runs: `job.total` (queued files), `job.index` (files attempted), `job.loaded` (loaders that reported success). `SE.Preload(...)` and `SE.PreloadAll()` remain the blocking form and still return the file count, so existing calls need no change.
+
+The budget is checked between files, not inside one decode, so a single large image still takes the time it needs in that frame; pick a budget the target machine's slowest asset fits in.
+
+---
+
 ## When to call
 
-Preloading itself is a one-time synchronous operation (traverse + decode), best placed at **moments with no rendering pressure**:
+Preloading itself is a traversal plus decode. For a single blocking pass, place it at **moments with no rendering pressure**:
 
 - A loading screen (if you have a custom loading scene).
 - Inside a scene's init callback, **before creating the first batch of sprites / playing the first batch of audio**.
 - A transition frame before switching scenes.
 
-Don't call it every frame, and don't stuff it into `update` — the whole point of preloading is "once ahead of time"; repeated calls only refresh the timestamp and won't redo the decode, but they still traverse the directory for nothing.
+When the loading screen itself has to keep drawing, use `SE.Preload.Begin` and `SE.Preload.Step` above to spread the decode over several frames.
+
+Don't call it every frame, and don't stuff it into `update` — the whole point of preloading is "once ahead of time"; repeated calls only refresh the timestamp and won't redo the decode, but they still traverse the directory for nothing. A stepped job is the exception: it is expected to be advanced once per frame until `Step` reports done.
 
 ---
 

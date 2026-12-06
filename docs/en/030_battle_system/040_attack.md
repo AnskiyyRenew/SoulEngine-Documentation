@@ -1,5 +1,6 @@
 ---
 title: Attack Pattern
+icon: material/update
 ---
 
 After pressing the `Fight` button, picking an enemy, and pressing confirm, the **back-and-forth sliding calibration bar** that appears in the middle of the screen is the Attack Pattern (`PlayerAttack`) at work.
@@ -138,7 +139,7 @@ The attack pattern **should not** directly manipulate a particular monster's spr
 These two notification functions exist for this purpose:
 
 - `Attack(data)` Called the instant confirm is pressed; the enemy can dodge, block, or telegraph in `OnAttack`.
-- `Hurt()` Called when the damage actually takes effect; the enemy can do the hit-shake in `Hurt`.
+- `Hurt()` Called when the damage actually takes effect; the enemy can do the hit-shake in `Hurt` with `Sprites.HitShake`.
 
 This way the same attack pattern can be applied to any monster without changing the attack pattern to swap enemies.
 

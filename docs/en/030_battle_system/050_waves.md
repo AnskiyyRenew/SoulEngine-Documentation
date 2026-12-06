@@ -74,10 +74,12 @@ The first line is fixed: `ImportFile("Battle.Waves")` gets the **table shared by
 ## Wave Available Methods
 
 !!! example "Wave Methods"
-    - `EndWave()` End this turn. Destroys all objects in `wave.objects`, clears the library cache imported via `wave.Import`, and sets `ENDED` to `true`.
+    - `EndWave()` End this turn. Destroys all objects in `wave.objects`, clears the library cache imported via `wave.Import`, and sets `ENDED` to `true`. Calling it again on a finished turn does not destroy anything a second time.
     - `Import(path)` Import an engine library; on error it only prints, doesn't crash.
         - `path` The library path, e.g. `"Attacks.Bones"`.
-    - `objects` A table you stuff things into yourself. `EndWave` auto-destroys everything inside, saving you from writing cleanup by hand.
+    - `Add(obj)` Register `obj` with `wave.objects` and return it back. Every later `Destroy()` call on that object also removes it from the table, so no wave has to sweep the list by hand.
+    - `Remove(obj)` Remove `obj` from `wave.objects` without destroying it. Returns `false` when the object is not in the list.
+    - `objects` A table you stuff things into yourself. Objects registered through `Add` leave it when destroyed; objects pushed in with `table.insert` are only destroyed by `EndWave`.
     - `Update(dt)` **Defined by you**, called by the engine every frame.
     - `ENDED` Whether this turn has ended (the engine reads it).
 
@@ -116,7 +118,7 @@ local mask  = Masks.New("rectangle", 320, 320, 155, 130, 0, 0)
 -- A bone falling from the top edge
 local bone = bones.New2D("sans", 40, {320, 180}, 0, {0, 2})
 bone:SetStencils({mask})
-table.insert(wave.objects, bone)
+wave.Add(bone)
 
 function wave.Update(dt)
     mask:Follow(Arena.black)
@@ -144,11 +146,36 @@ bullet:Scale(2, 2)
 bullet:MoveTo(320, 240)
 bullet:SetStencils({mask})
 bullet.isBullet = true
-table.insert(wave.objects, bullet)
+wave.Add(bullet)
 ```
 
-!!! warning "Don't Forget to Stuff It Into wave.objects"
-    If you don't, `EndWave` won't destroy it, and it will stay on screen and still be visible in the next turn.
+!!! warning "Register the bullet with wave.objects"
+    - Registered with `wave.Add(bullet)`: the bullet leaves `wave.objects` the moment it calls `Destroy()` on its own.
+    - Only `table.insert(wave.objects, bullet)`: `EndWave` still destroys it, but after it destroys itself mid-turn it stays in the table until the turn ends.
+    - Neither: `EndWave` won't destroy it, and it will stay on screen and still be visible in the next turn.
+
+---
+
+## Automatic Removal
+
+`wave.Add(obj)` stores the object's `Destroy` method **as it is at that moment** and replaces `obj.Destroy` with a wrapper: it calls `wave.Remove(self)` first, then the original method. A `Sprite`'s `Destroy` lives on the shared `sprite_methods` table and is reached through the metatable, so assigning a function with the same name on the instance overrides it for that object only.
+
+!!! warning "Call Order"
+    `Add` keeps the `Destroy` that exists **when it is called**. If the wave writes its own `Destroy`, assign it first and register afterwards:
+
+    ```lua
+    bullet.Destroy = function (self)
+        -- custom teardown, e.g. spawn debris
+    end
+    wave.Add(bullet)          -- correct: wraps the function above
+    ```
+
+    Assigning after `Add` overwrites the wrapper, and the automatic removal stops working.
+
+!!! note "Constraints"
+    - Don't cache a reference to `wave.objects`. `Battle` replaces `Battle._wave.objects` with a new table when a turn starts and when it ends; always read `wave.objects` at the point of use.
+    - Calling `Destroy()` twice on the same object destroys it once (the wrapper keeps a flag).
+    - `Add` is not limited to sprites: any table with a `Destroy` method can be registered.
 
 ---
 
@@ -169,7 +196,7 @@ To split a turn into several phases of performance, using `time` as a state mach
     local function phase1()
         local b = bones.New2D("sans", 40, {math.random(220, 420), 200}, 0, {0, 3})
         b:SetStencils({Arena.mask and {Arena.mask} or {}})
-        table.insert(wave.objects, b)
+        wave.Add(b)
     end
 
     function wave.Update(dt)

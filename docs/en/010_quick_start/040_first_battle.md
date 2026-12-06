@@ -1,5 +1,6 @@
 ---
 title: Your first battle
+icon: material/update
 ---
 
 This page is path A: building a playable battle from scratch. After finishing it, an enemy appears on screen and you can resolve one attack and sit through one enemy turn.
@@ -101,6 +102,9 @@ The fields that matter are these; leave the rest at their defaults:
 | `wave` | Name of the wave file used for enemy turns, without extension |
 | `player` | Player name, LV and HP |
 | `items` | The in-battle inventory, read by the ITEM menu |
+
+!!! tip "Optional enemy fields"
+    `hp`, `dmg_float`, `show_hpbar`, `gold`, `exp`, `defensetext`, `misstext`, `canspare`, `killable` and `position` can be omitted: `Battle.SetGame` fills them (see [Battle initialization](../030_battle_system/000_init.md)). Only `id`, `maxhp` and `maxdamage` normally need values.
 
 !!! warning "The file `animation` points at must exist"
     `require("Game.Animations.Poseur")` maps to `Game/Animations/Poseur.lua` . If it is missing the whole encounter fails to load.<br>

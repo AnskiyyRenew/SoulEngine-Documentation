@@ -1,5 +1,6 @@
 ---
 title: Game Logic and World Rules
+icon: material/update
 ---
 
 `Game/Logics/` is the part **unique to your game**: what the world looks like at the start, how levels rise, what the story switches are called, what's inside chests. Changing this **does not require touching the engine**.
@@ -40,23 +41,25 @@ CHEST = DATA.chests
 local path = (...):match("(.-)[^%.]+$")
 local logic = {}
 
-Global.SetVariable("FUN", math.random(0, 100))   -- ① globals can be set at top level
-
 logic = { ... }            -- ② the world's default state (player, position, inventory…)
 logic.flags   = { ... }    -- ③ story switches
 logic.chests  = { ... }    -- ④ what's in chests
 logic.lv_data = { ... }    -- ⑤ world rules: level curve
 
 -- Global.DeleteSaveVariable("Overworld")          -- ⑥ force a new save during debugging
-if (Global.GetSaveVariable("Overworld")) then
-    logic = Global.GetSaveVariable("Overworld")    -- ⑦ if a save exists, use that copy
+local saved = Global.GetSaveVariable("Overworld")
+if (saved) then
+    merge_missing(logic, saved)                    -- ⑦ fill fields the save does not have
+    logic = saved
+else
+    Global.SetVariable("FUN", math.random(0, 100)) -- ① only for a new save
 end
 
 return logic
 ```
 
-- **①** You can set globals directly at the top level. `FUN` is the "fun value" from UNDERTALE, re-randomized each time a new save is started.
-- **⑦** If a save exists, it entirely replaces the defaults — so **changes to Logics not taking effect** is caused by this; see the `DATA` section in [Overworld → Initialization and Scene Skeleton](../040_overworld/000_init.md). During debugging, comment out that line, or use **⑥** to delete the save outright.
+- **①** You can set globals directly at the top level. `FUN` is the "fun value" from UNDERTALE; it is re-randomized only when a new save is started.
+- **⑦** If a save exists, missing fields are filled from the defaults above, while saved values win. Changing a value that the save already contains still requires deleting the save (⑥) or migrating it; see the `DATA` section in [Overworld → Initialization and Scene Skeleton](../040_overworld/000_init.md).
 
 ---
 
@@ -195,13 +198,13 @@ This is also exposed as the global `CHEST`. On opening a chest, the list is fetc
 
 ## Two Things to Consider When Adding Fields
 
-!!! warning "Old saves lack new fields"
-    Saves are stored as the **entire table**. After you add `sanity = 100` to `player`, that field is `nil` in previously saved games.<br>
-    When reading, either provide a default (`DATA.player.sanity or 100`), or during development just delete the save and start fresh.
+!!! note "Old saves receive new fields"
+    The saved table is merged with the defaults in this file: missing scalar and map fields are filled from `logic`, so adding `sanity = 100` to `player` gives old saves that value automatically.<br>
+    Arrays and collection-like tables (`player.items`, `player.cells`, `lv_data`, `chests`) keep the saved value; cleared inventories or chests do not come back. To force a different value, clear the save or migrate it explicitly.
 
-!!! warning "`getcell` is force-enabled by the engine"
-    `player.getcell` is written as `false` in Logics, but `Scripts/Libraries/Overworld/stat.lua` has `DATA.player.getcell = true` at the top level which overrides it.<br>
-    As a result the CELL (phone) menu is ON by default, and changing Logics has no effect.
+!!! tip "`getcell` controls the CELL menu"
+    `player.getcell` is read directly from `DATA`; the template ships it as `true`, so the phone contact page is available by default.<br>
+    Set it to `false` in Logics to hide the third menu page.
 
 ---
 

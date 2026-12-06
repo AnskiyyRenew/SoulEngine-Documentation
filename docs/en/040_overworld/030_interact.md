@@ -1,5 +1,6 @@
 ---
 title: Interaction and Dialogue
+icon: material/update
 ---
 
 What happens after the player touches something is entirely decided by **your scene script**. The engine only tells you "you touched it, and who you touched".
@@ -30,16 +31,16 @@ The physics world's collision callback records the contacted objects into `World
         - `id` if omitted, returns `true` as long as the type matches.
         - `extra_key` if omitted (or passed a number), matches by `id`; if passed a **string**, matches by that named **custom property** (e.g. `"rr"`).
         - When matching by property, **the value of that property is returned** (not `true`) — if `rr` is `3`, it returns `3`, directly usable as a number.
-    - `Overworld.getTouchResult(obj_type, id, extra_key)` same as above, but checks **every** object in `touching` rather than only the last one touched.
+    - `Overworld.getTouchResult(obj_type, id, extra_key, respect_lock)` same as above, but checks **every** object in `touching` rather than only the last one touched. Pass `true` as the fourth argument to apply the same dialog/controlling gate as `getInteractResult`.
     - `Overworld.FindObject(obj_type, id, extra_key)` doesn't require being touched — searches the whole map directly and returns the runtime object table.
-        - `obj_type` is written in **singular** (`"warp"` / `"mark"` / `"chest"`), internally concatenated into `objects["warps"]` for lookup.
+        - `obj_type` is normally written in **singular** (`"warp"` / `"mark"` / `"chest"`), internally concatenated into `objects["warps"]` for lookup. The plural key (`"warps"`) is also accepted.
 
-!!! warning "`getTouchResult` is **not** subject to two common protections"
-    Both `getInteractResult` and `onConfirm` have two gates: the frame right after a dialog ends returns `false` directly, and when `Char.controlling` is `false` returns `nil` directly. <br>
-    **`getTouchResult` has neither.** It only reads the `touching` list, so:
+!!! warning "`getTouchResult` skips the lock by default"
+    Both `getInteractResult` and `onConfirm` have two gates: the frame right after a dialog ends returns `false`, and when `Char.controlling` is `false` they return `false`. <br>
+    **`getTouchResult` skips both unless you pass `true` as its fourth argument.** With the default, it only reads the `touching` list, so:
 
     - It still returns `true` when the player is locked (in dialog / in menu);
-    - When using `getTouchResult` for triggers, it's easy to get "the confirm key that closed the dialog re-opens it". You must add your own deduplication via `FLAG`, etc.
+    - When using it for triggers, it's easy to get "the confirm key that closed the dialog re-opens it". Pass `true` or add your own deduplication via `FLAG`.
 
 !!! tip "The 4th parameter of old scripts is ignored"
     `getInteractResult`'s old signature had a 4th parameter (back then a "must face" switch). <br>
@@ -80,6 +81,31 @@ Overworld.onConfirm("trigger", 1, "rr", function ()
     Overworld.ChangeScene("Overworld.scene_ruins", 2, "down")
 end)
 ```
+
+---
+
+## Registered Interactions
+
+`Overworld.RegisterInteract(type_name, id, sub_key, callback, mode)` registers an interaction once and lets `Overworld.Update` check it every frame. It keeps the same matching rules as `onConfirm`.
+
+| Mode | Trigger |
+|---|---|
+| `"confirm"` (default) | Touching the object plus the confirm key |
+| `"touch"` | Touching the object, no key |
+| `"once"` | First touch only |
+| `"confirm_once"` | One confirm only |
+
+```lua
+Overworld.RegisterInteract("sign", 1, function ()
+    Overworld.dialogNew({"* A sign."})
+end)
+
+Overworld.RegisterInteract("warp", 2, function ()
+    Overworld.ChangeScene("Overworld.scene_ruins", 1, "down")
+end, "touch")
+```
+
+`RegisterInteract` returns the registration table; `Overworld.UnregisterInteract(entry)` removes it and `Overworld.ClearInteracts()` drops them all. `Overworld.Init` clears the list, so register after loading the map. Registered callbacks run inside `Overworld.Update` after the map/UI updates, and all modes respect the dialog / `Char.controlling` lock.
 
 ---
 
@@ -190,14 +216,14 @@ return scene
 ## Common Pitfalls
 
 !!! warning "On the frame right after a dialog ends, `getInteractResult` always returns false"
-    The engine has a **single-frame lock**: on the frame the text finishes, all `getInteractResult` calls return `false` (`getTouchResult` is unaffected). <br>
+    The engine has a **single-frame lock**: on the frame the text finishes, all `getInteractResult` calls return `false` (`getTouchResult` is unaffected unless its fourth argument is `true`). <br>
     This prevents the infinite loop of "the confirm key that closed the dialog immediately re-opens it". <br>
     If you want to trigger two things in a row on that frame, the second will be swallowed — move it to the next frame, or write your own state machine.
 
-!!! warning "When `Char.controlling` is false, `getInteractResult` does nothing"
-    `getInteractResult` has `if (not Char.controlling) then return end` (note it returns `nil`, not `false`). <br>
-    If you locked the player yourself but forgot to restore it, interactions via `getInteractResult` / `onConfirm` will **silently fail**. <br>
-    But `getTouchResult` and `FindObject` **don't look at this field** — they always work normally.
+!!! warning "When `Char.controlling` is false, `getInteractResult` returns false"
+    `getInteractResult` and `onConfirm` return `false` while the player is locked. <br>
+    If you locked the player yourself but forgot to restore it, those interactions will **silently fail**. <br>
+    `getTouchResult` and `FindObject` ignore the field by default; pass `true` as `getTouchResult`'s fourth argument to opt into the same gate.
 
 !!! tip "Make the dialog box follow the camera"
     When making your own UI, use `GetRelativePos(x, y)` to convert coordinates; don't write screen coordinates directly — the camera moves.
