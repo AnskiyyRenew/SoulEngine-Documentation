@@ -153,7 +153,7 @@ Below are the commonly used Camera methods; some methods **already correctly use
         - `duration` Shake duration in frames, at least `1`.
         - `decay` Whether the shake weakens over time.
 
-        The Canvas is never left offset: the shake returns to `0` on the frame it expires, whether or not `decay` is set.
+    The Canvas is never left offset: the shake returns to `0` on the frame it expires, whether or not `decay` is set.
 
 About creating a Camera:<br>
 A newly created Camera will not be used unless you actually modify `main.lua` so there is no longer a single `Camera` main camera determining offset and scale.

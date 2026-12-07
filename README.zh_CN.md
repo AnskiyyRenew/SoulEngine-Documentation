@@ -17,9 +17,10 @@ pip install -r requirements.txt
 mkdocs serve            # http://127.0.0.1:8000，改动即时刷新
 mkdocs build            # 生成静态站点到 ./site
 mkdocs build --strict   # CI 用的命令：出现任何警告都算失败
+python check_md_lists.py   # CI 也会跑：检查列表缩进导致的阅读顺序错乱
 ```
 
-发布只依赖 `mkdocs.yml`。推送到默认分支会触发 `.github/workflows/pages.yml`（安装依赖 → `mkdocs build --strict` → 上传 → 部署）；PR 只执行到构建为止。
+发布只依赖 `mkdocs.yml`。推送到默认分支会触发 `.github/workflows/pages.yml`（安装依赖 → 列表检查 → `mkdocs build --strict` → 上传 → 部署）；PR 只执行到构建为止。
 
 ## 目录结构
 
@@ -33,6 +34,7 @@ mkdocs build --strict   # CI 用的命令：出现任何警告都算失败
 │  ├─ zh_CN/               # 简体中文页面 —— 位于 /zh_CN/
 │  ├─ background/          # 明暗两套页面背景图
 │  └─ css/custom.css       # 主题样式覆盖
+├─ check_md_lists.py       # 列表缩进错乱时让构建失败
 └─ .github/workflows/pages.yml
 ```
 
@@ -65,6 +67,7 @@ docs/<语言>/
   ```
 - 直接放在 `docs/<语言>/` 下、不属于任何专题的 md 会成为顶层导航项。不要在 `docs/` 根目录放 `index.md`，会和语言目录冲突。
 - 漏写 `.pages` 不会报错，但侧边栏会露出原始文件夹名（如 `020 basic`）。
+- **参数子列表**容易踩坑：跟在子列表后面、缩进到子列表层级（条目在 4 空格、段落写成 8 空格）的段落会被并进最后一个 `<li>`，Python-Markdown 随后会把该条目自己的那句话排到子项**之后**。这类段落请与条目本体同缩进，推送前跑一次 `check_md_lists.py`。
 
 ## 图标
 

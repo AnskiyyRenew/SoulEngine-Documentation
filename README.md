@@ -17,9 +17,10 @@ pip install -r requirements.txt
 mkdocs serve            # http://127.0.0.1:8000, live reload
 mkdocs build            # static site into ./site
 mkdocs build --strict   # what CI runs: any warning fails the build
+python check_md_lists.py   # also run by CI: fixes silently mis-ordered list items
 ```
 
-Publishing depends on `mkdocs.yml` alone. A push to the default branch runs `.github/workflows/pages.yml` (install → `mkdocs build --strict` → upload → deploy); a pull request stops after the build.
+Publishing depends on `mkdocs.yml` alone. A push to the default branch runs `.github/workflows/pages.yml` (install → list check → `mkdocs build --strict` → upload → deploy); a pull request stops after the build.
 
 ## Layout
 
@@ -33,6 +34,7 @@ Publishing depends on `mkdocs.yml` alone. A push to the default branch runs `.gi
 │  ├─ zh_CN/               # Simplified Chinese pages — served at /zh_CN/
 │  ├─ background/          # light / dark page backgrounds
 │  └─ css/custom.css       # theme overrides
+├─ check_md_lists.py       # fails the build on silently mis-ordered list items
 └─ .github/workflows/pages.yml
 ```
 
@@ -65,6 +67,7 @@ docs/<lang>/
   ```
 - Files placed directly under `docs/<lang>/`, outside any section, become top-level entries. Never put an `index.md` in `docs/` itself — it collides with the language folders.
 - A missing `.pages` is not fatal, but the raw folder name (`020 basic`) leaks into the sidebar.
+- **Nested parameter lists** are fragile: a paragraph indented at the nested-list depth (8 spaces when the item sits at 4) is absorbed into the last `<li>`, and Python-Markdown then prints that item's own sentence *after* its sub-bullets. Keep such trailing paragraphs at the item's own indent and run `check_md_lists.py` before pushing.
 
 ## Icons
 
