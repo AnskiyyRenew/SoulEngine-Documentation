@@ -113,6 +113,10 @@ Set the style by adding tags with square brackets `[]` in the sentence.
     t.auto_wrap = true
     ```
 
+    - `NText` controls the same thing through the `autowrap` field of its style table; `SText` takes `typer.auto_wrap` directly, like `EText`.
+    - Wrapping only decides where to break. The `\n`, `\t` and spaces you wrote into the text keep working as typed.
+    - The space at a break belongs to the break and is not drawn; spaces inside a line still take up their width.
+
 ---
 
 ### NText Typer
@@ -215,6 +219,19 @@ Below are all the functions available during construction:
     - `self:removePortrait()` Removes the speaking animation.
     - `self:showBubble(visible, dir, pos)` Shows / hides the bubble (`visible` `false` means hide).
     - `self:nextSentence()` Ends the current sentence and waits for Player confirm; after confirm, clears text and starts the next sentence.
+
+!!! example "Auto-wrap"
+
+    `SText` reads `typer.auto_wrap`, **off** by default; while it is off the whole text is laid out on one line.
+
+    ```lua
+    local t = Typers.SText.New(build, {80, 60}, 0, {200, 0})
+    t.auto_wrap = true
+    ```
+
+    - Wraps by `size[1]` with the same rules as `EText` / `NText`: English wraps **by word**, Chinese and other equal-width characters wrap **character by character**, and only a word wider than the box on its own is hard-broken.
+    - A break is only ever chosen at the start of a word; `setWaitTime()`, `setSpeed()` and `nextSentence()` split the queue, so the look-ahead never measures across them.
+    - `SText` does not handle the `* ` dialogue prefix, so there is no hanging indent; add spaces yourself when you need one.
 
 ---
 

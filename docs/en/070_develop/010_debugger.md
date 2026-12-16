@@ -1,8 +1,9 @@
 ---
-title: Object Debugger
+title: Object Inspector
+icon: material/update
 ---
 
-`Debugger` is an **in-game object debugger** that lets you click, drag, and edit properties of sprites directly on screen while the game is running, and export the tuned parameters as code. It's ideal for positioning, testing scale, experimenting with colors, and pulling four-point deformations — saving you from repeatedly editing code and restarting.
+`Debugger` is an **in-game object inspector** built on the engine's [GUI library](../020_basic/160_gui.md): it lists every selectable sprite, lets you click and drag them on screen, edits their transform values in real time, and exports the result as code. It replaces the first-generation debugger, which drew everything by hand and edited values through the keyboard.
 
 Library path: `Scripts/Libraries/Engine/Debugger.lua`
 
@@ -15,79 +16,103 @@ Library path: `Scripts/Libraries/Engine/Debugger.lua`
 
 | Key | Action |
 | --- | --- |
-| `Ctrl` + `D` | Toggle debug mode (enter / exit interaction state) |
-| `F9` | Toggle the opacity of the on-screen info text (show / hide) |
+| `F3` / `Ctrl` + `D` | Open / close the inspector |
+| `F9` | Hide / show the two panels, leaving only the selection outline |
+| `R` | Rescan the object list (also happens automatically) |
+| `Esc` | Close, or leave the field being edited |
 
-When exiting debug mode, the property panel, the right-click menu, and any four-point handle being dragged are all automatically collapsed.
-
-!!! tip "Why it can block your view"
-    The purpose of `F9` is to let you hide that pile of object-property text covering the screen with one key, so you can see the result on a clean picture; open it again when needed.
-
----
-
-## Selection and dragging
-
-After entering debug mode:
-
-- **Left-click** an object to select it; the selected object gets a red border drawn around it.
-- Once selected, **hold left-click and drag** to move the object (there is a small drag threshold, so a slight click won't move it by accident).
-- Click empty space to deselect.
-
-After selecting an object, all of its fields are **printed item by item in the top-left of the screen**, so you can inspect its values in real time.
+While the inspector is open it is **modal for input**: mouse clicks, wheel and keys are consumed by the panels, and the engine's keyboard polling is suspended (`Keyboard.AllowPlayerInput(false)`), so typing a number never moves the player. Input is restored when you close it.
 
 ---
 
-## Right-click menu
+## Layout
 
-After selecting an object, **right-click** opens a context menu. When the menu gets close to a screen edge it automatically flips / collapses to stay fully visible inside the screen.
+The overlay is drawn **after** the scene, in canvas space, so the panels always stay above the game — battle boxes and full-screen effects included.
 
-| Menu item | Action |
+| Area | Contents |
 | --- | --- |
-| `Clone` | Create another object with the same path and layer |
-| `Export` | Export the current object as code (see below) |
-| `Delete` | Destroy the object |
-| `flip X` / `flip Y` | Flip horizontally / vertically (negate the scale in that direction) |
-| `Rotate 90°` / `Rotate -90°` | Rotate ±90 degrees |
-| `Properties` | Show / hide the right-side property panel |
-| `Toggle Four-Point` | Toggle four-point deformation mode |
-| `Reset Corners` | Reset the four corners of the four-point deformation to the object's original rectangle |
+| Left panel | `OBJECTS` list of every selectable sprite, topmost first |
+| Right panel | `INSPECTOR`: object name and folder, the six editable fields, the action buttons, the colour swatches |
+| Canvas | Selection outline, sprite name tag, four-point handles |
+
+Sprites that are invisible, on an inactive layer, or flagged `debugger_ignored` are left out of the list and cannot be picked.
 
 ---
 
-## Property panel
+## Object list
 
-Opened via the `Properties` item in the right-click menu, located on the right side of the screen. You can **edit directly** these fields:
+The list is sorted the same way the renderer draws: highest layer first, then newest first, so the row at the top is the sprite in front. Each row shows the sprite id and file name.
 
-`X`, `Y`, `ScaleX`, `ScaleY`, `Rot` (rotation), `Alpha` (opacity).
+- **Click a row** to select that sprite; the list scrolls to it when you pick on the canvas instead.
+- **Wheel over the list** to scroll; a thin bar on the right shows the position.
+- The header shows the total count; when more than 200 sprites match, the rest are reported as `N hidden`.
 
-Editing: **click a field** to start editing, type numbers, decimal points, and the minus sign directly, press `Backspace` to delete, `Enter` to apply, `Esc` to cancel.
+---
 
-If the object has a `color` field, a **color swatch** also appears at the bottom of the panel; click a swatch to change the object's color in real time, and the swatch for the current color gets a highlighted outline.
+## Picking and dragging
+
+- **Left-click** a sprite on the canvas to select it. The topmost sprite under the cursor wins, using the axis-aligned box of its pivot and scale (rotation is ignored).
+- **Hold and drag** to move it. A small threshold keeps a plain click from shifting anything, and the property fields follow the drag live.
+- **Click empty space** to clear the selection.
+
+---
+
+## Property fields
+
+`X`, `Y`, `SX`, `SY`, `ROT`, `ALPHA` are real text inputs, not key polling:
+
+- Click a field, type a value (decimals and the minus sign included), press `Enter` to apply or `Esc` to discard.
+- `Backspace` deletes, and holding it repeats.
+- Values are refreshed from the sprite every frame, so animations and gameplay code show up immediately.
+- `ALPHA` is clamped to `0`–`1`.
+
+!!! note "Four-point mode ignores these"
+    While `_four_point.enabled` is on, the sprite is drawn from its four corners and `x` / `y` / `scale` / `rotation` no longer apply. The fields keep showing the values, but moving the sprite means dragging a corner.
+
+---
+
+## Actions
+
+| Button | Action |
+| --- | --- |
+| `Flip X` / `Flip Y` | Negate the scale on that axis |
+| `Rot -90` / `Rot +90` | Rotate by ±90 degrees |
+| `4-Point` | Toggle four-point deformation; the corners are initialised from the current rect the first time |
+| `Reset 4P` | Put the four corners back on the sprite's rectangle |
+| `Clone` | Create a copy with the same path, layer, transform, colour and corners |
+| `Export` | Write the sprite as code to `Debug/exported_object.lua` |
+| `Delete` | Destroy the sprite |
+| `Pause` / `Resume` | Freeze the running scene (`scene.pausing`) while you tune it |
+
+The result of the last action appears for a few seconds in the status line at the bottom.
+
+---
+
+## Colour swatches
+
+Below the actions, 24 swatches tint the selected sprite by writing `sprite.color`. The swatch matching the current colour is outlined in yellow. Sprites without a `color` field hide this block.
 
 ---
 
 ## Four-point deformation
 
-When an object supports four-point deformation (has the `_four_point` field), you can enable it and drag the four corners to stretch and apply perspective freely.
+Each handle has its own colour:
 
-Each handle has its own color for distinction:
-
-| Handle | Position | Color |
+| Handle | Position | Colour |
 | --- | --- | --- |
 | `TL` | Top-left | Red |
 | `TR` | Top-right | Green |
 | `BL` | Bottom-left | Blue |
 | `BR` | Bottom-right | Yellow |
 
-- Click and drag a handle to move that corner.
-- When four-point deformation is on, dragging the object body moves all four corners together as one.
-- `Reset Corners` in the property panel restores the four corners to the object's original rectangle.
+- Drag a handle to move that corner; handles win over the sprite body when both are under the cursor.
+- When four-point mode is on, dragging the body moves all four corners together.
 
 ---
 
 ## Exporting objects
 
-The `Export` item in the right-click menu writes the current object's full state as runnable code, output to `Debug/exported_object.lua`, and also printed to the terminal. The generated form is roughly:
+`Export` writes the current state as runnable code to `Debug/exported_object.lua`, and prints it to the console. The generated form is roughly:
 
 ```lua
 -- Exported by Debugger
@@ -107,16 +132,16 @@ spr:SetFourPoint(
 )
 ```
 
-Paste it into your scene code to reproduce the object you tuned.
+If the directory is missing or read-only, the status line reports the failure instead of failing silently.
 
 ---
 
 ## Making a sprite ignored
 
-Some sprites are not meant to be selected or dragged by the debugger — for example a full-screen overlay, or a decorative background layer. Give them a flag:
+Some sprites are not meant to be selected or dragged — a full-screen overlay, or a decorative background layer. Give them a flag:
 
 ```lua
 spr.debugger_ignored = true
 ```
 
-Once set, this sprite is **completely skipped** by the debugger — it cannot be selected, dragged, inspected, or exported.
+Once set, this sprite is **completely skipped** — it cannot be listed, picked, dragged, inspected or exported.

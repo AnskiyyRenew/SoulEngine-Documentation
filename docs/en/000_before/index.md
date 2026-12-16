@@ -32,7 +32,7 @@ Listed by topic, with a one-line description of each, so you can jump as needed.
 | [**Basic Development**](../020_basic/index.md) | Config, scenes, sprites, typewriter, layers, audio, global variables, screen, masks, borders, Tween, the Game area, game logic |
 | [**Battle System**](../030_battle_system/index.md) | Battle init, battle box, player and souls, attacks, enemy turns, bullet patterns, battle scenes |
 | [**Overworld Main World System**](../040_overworld/index.md) | Maps, STI and tilesets, characters, interaction and dialogue, menus, encounters, shops |
-| [**Intermediate Development**](../050_intermediate/index.md) | JSON library, ShaderToy, shaders, collision library, math tutorial |
+| [**Intermediate Development**](../050_intermediate/index.md) | JSON library, shader conversion, shaders, collision library, math tutorial |
 | [**Working with LÖVE**](../060_with_love/index.md) | Using the native LÖVE API directly :material-hard-hat: |
 | [**Developer Tools**](../070_develop/index.md) | Tool scenes and dev assistance :material-hard-hat: |
 | [**Localization**](../080_l10n/index.md) | Where language files go, looking up and replacing text |

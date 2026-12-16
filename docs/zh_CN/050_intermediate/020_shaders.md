@@ -1,5 +1,6 @@
 ---
 title: 着色器
+icon: material/update
 ---
 
 **着色器（Shader）** 是运行在显卡上的一段 GLSL 程序。画面提交给它之后，由它按所编写的规则**逐像素**决定每个点的最终颜色。
@@ -41,7 +42,8 @@ vec4 effect(vec4 color, Image tex, vec2 tex_coords, vec2 screen_coords) {
     只有贴图铺满全屏时，`tex_coords` 才等于屏幕坐标归一化后的值。
     把它挂在一张 32×32 的小图上，`tex_coords` 依然只在 `0~1` 之间取值，
     效果会被压缩进该 32×32 的区域，而不是铺满屏幕。
-    这一点和 ShaderToy 的 `fragCoord` 存在区别（见 [ShaderToy 转化库](./010_shadertoy.md)）。
+    这一点和 ShaderToy、fragcoord.xyz 上的 `fragCoord` 不同，后者是像素坐标
+    （见 [Shader 转换库](./010_shadertoy.md)）。
 
 ### 顶点着色器入口 `position`
 
@@ -179,9 +181,14 @@ Global.SetVariable("FirstRoom", "TEST.scene_my_shader")
 
 !!! tip "两种加载方式"
     - `SE.graphics.newShader("Scripts/Shaders/MyWave.glsl")` ：直接指定文件路径。
-    - `ImportFile("MyWave", "shader")` ：只给名字，引擎会自动去 `Scripts/Shaders/` 找 `.glsl` ，并且 **编译失败时抛出带路径的明确报错**，便于定位。
+    - `ImportFile("MyWave", "shader")` ：只给名字，引擎会自己在 `Game/Shaders/` 与 `Scripts/Shaders/` 下找 `.glsl` （Game 优先），并且 **编译失败时抛出带路径的明确报错**，便于定位。
 
     也可以直接把 GLSL 代码当字符串传进去，不需要额外文件（[ShaderToy 转化库](./010_shadertoy.md) 采用该方式）。
+
+!!! note "着色器也有两个目录"
+    `Game/Shaders/` 与 `Scripts/Shaders/` 都会查，**Game 区优先**：`Game/Shaders/MyWave.glsl` 存在就用它，否则回落到 `Scripts/Shaders/MyWave.glsl`。上面两种加载方式都走这套规则，传 `Game/Shaders/...` 、 `Scripts/Shaders/...` 或裸文件名 `MyWave.glsl` 都一样。
+
+    因此项目自己的着色器建议直接放 `Game/Shaders/`：迁移时随 `Game/` 一起搬走，并且能在不改引擎目录的前提下覆盖引擎同名着色器（例如给 `PixelSmooth` 换一份实现）。
 
 !!! warning "编译失败是抛错，不是返回 nil"
     Shader 语法错会让 `newShader` **直接抛错**。加载不确定来源的着色器时包一层 `pcall` ，
@@ -244,12 +251,12 @@ Shader 的学习顺序为：**先参照现有着色器，再修改参数，最�
 
 - 用 `SetShaders` 一次挂多个着色器，观察它们 **按顺序叠加** 的效果。
 - 开始接触 **采样邻域**（像 `Glow` 那样取上下左右的像素）和 **多次采样**（模糊、描边）。
-- 需要更复杂的整体效果时，见 [ShaderToy 转化库](./010_shadertoy.md) ，引入社区现成的代码后再拆解。
+- 需要更复杂的整体效果时，见 [Shader 转换库](./010_shadertoy.md) ，引入社区现成的代码后再拆解。
 
 ### 参考资源
 
 - **《The Book of Shaders》** （ `thebookofshaders.com` ）—— 免费的 GLSL 概念教程，重点看"颜色 / 形状 / 随机 / 噪声"几章。注意它的示例是 WebGL 写法，搬到 LÖVE 时要换成 `effect` + `Texel` 。
-- **[ShaderToy](https://www.shadertoy.com/)** —— 大量现成效果，配合引擎的转化库可以直接使用。
+- **[ShaderToy](https://www.shadertoy.com/)** 与 **[fragcoord.xyz](https://fragcoord.xyz/)** —— 大量现成效果，配合引擎的转换库可以直接使用。
 - **引擎自带的 7 个着色器** —— 可作为本地范本，其写法即本项目长期维护的风格。
 
 ---

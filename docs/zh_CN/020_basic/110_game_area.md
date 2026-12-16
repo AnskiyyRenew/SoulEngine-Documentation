@@ -1,5 +1,6 @@
 ---
 title: Game 区与资源覆盖
+icon: material/update
 ---
 
 `Game/` 是**每个游戏自己的内容根目录**，也就是本文档中反复出现的 `Game 区` 。<br>
@@ -31,7 +32,7 @@ title: Game 区与资源覆盖
 2. 有 → 直接用 Game 区这一份（**覆盖生效**）。
 3. 没有 → 回退到引擎目录那一份。
 
-这套顺序对**路径**生效，与文件类型无关：场景、贴图、音频、翻译、回合脚本、地图、攻击模式、灵魂、物品表都走这个逻辑。
+这套顺序对**路径**生效，与文件类型无关：场景、贴图、音频、着色器、翻译、回合脚本、地图、攻击模式、灵魂、物品表都走这个逻辑。
 
 ---
 
@@ -44,6 +45,7 @@ title: Game 区与资源覆盖
 | 音效 | `Game/Resources/Sounds/` | `Resources/Sounds/` |
 | 音乐 | `Game/Resources/Music/` | `Resources/Music/` |
 | 字体 | `Game/Resources/Fonts/` | `Resources/Fonts/` |
+| 着色器 | `Game/Shaders/<name>.glsl` | `Scripts/Shaders/<name>.glsl` |
 | 翻译（按键叠加） | `Game/Localization/` | `Localization/` |
 | 回合脚本 | `Game/Waves/<name>.lua` | `Scripts/Waves/<name>.lua` |
 | 攻击模式 | `Game/Attacks/<name>.lua` | `Scripts/Libraries/Battle/PlayerAttacks/<name>.lua` |
@@ -51,8 +53,9 @@ title: Game 区与资源覆盖
 | 地图 | `Game/` 下同相对路径 | `Maps/` |
 | 物品表 | `Game/Logics/items.lua` | `Scripts/Logics/items.lua` |
 
-!!! note "两个需要注意的点"
+!!! note "三个需要注意的点"
     - **字体**写文件名即可： `Fonts.New("determination_mono.ttf", 27)` 会先查 `Game/Resources/Fonts/` 。引擎里所有字体加载都已走这个入口，无需修改调用代码，放入同名文件即可替换。
+    - **着色器**两个加载入口都支持覆盖： `SE.graphics.newShader(...)` 与 `ImportFile(name, "shader")` 会先查 `Game/Shaders/` ，支持传 `Game/Shaders/X.glsl` 、 `Scripts/Shaders/X.glsl` 或裸文件名 `X.glsl` ，也支持不带扩展名的 `ImportFile("X", "shader")` 。
     - **物品表的引擎兜底目录 `Scripts/Logics/` 目前并不存在**（引擎自带没有这一份），所以物品表现在事实上只有 `Game/Logics/items.lua` 一个来源。同目录的 `Game/Logics/init.lua` 更是硬性 require，连回退都没有。
 
 ---

@@ -1,9 +1,10 @@
 ---
 title: Border
+icon: material/update
 ---
 
-Perhaps you have played or seen works like `Undertale BNP`.<br>
-Besides a centered game screen, their game also has a ring of outer border.
+Because the game is displayed at its native 4:3 ratio, the PS4 and PS Vita versions of the original `UNDERTALE` add an optional border around the game screen, selectable from Settings.<br>
+The `Dynamic` border option changes the design with the current area: Ruins, Snowdin, Waterfall, Hotland, New Home and True Lab. The border images built into the engine correspond to this set.
 
 Border library location: `Scripts/Libraries/Utils/Border.lua`
 
@@ -20,6 +21,8 @@ Setting that aside, use `Border.RegisterImage(name, path)` to register a border,
 
 - `name` The border's code name.
 - `path` The border's path, counted from the `Resources/Sprites/Border/` folder.
+
+Resolution is **Game first**: when a file of the same name exists under `Game/Resources/Sprites/Border/`, that copy is loaded; otherwise it falls back to `Resources/Sprites/Border/`. Reskinning therefore only needs the art dropped into the same-named Game folder, with no change to the registration call.
 
 ---
 
@@ -39,7 +42,7 @@ Use `Border.SetEnabled(true)` to enable the border.<br>
 Use `Border.FadeIn(dur)` to set the fade-in duration (seconds).
 
 !!! example "Other functions"
-    - `SetImage(img)` Switches the border to a registered image name.
+    - `SetImage(img)` Switches the border to a registered image name; a path relative to `Resources/Sprites/Border/` is also accepted, resolved the same way.
     - `SetAlpha(a)` Sets the border's transparency, also an important approach for fade in/out.
     - `FadeOut(dur)` Spends `dur` seconds fading out and disappearing.
     - `SetOpening(x, y)` Manually specifies the top-left pixel coordinate of the "window opening" (i.e. where the game image is) on the border image.

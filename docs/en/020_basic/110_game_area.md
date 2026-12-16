@@ -1,5 +1,6 @@
 ---
 title: Game Area and Asset Override
+icon: material/update
 ---
 
 `Game/` is the **root directory of content that belongs to each game itself** — this is the `Game area` repeatedly mentioned throughout this documentation.<br>
@@ -31,7 +32,7 @@ Except for a few things that only read from the Game area, all other resources f
 2. If yes → use the Game area copy directly (**override takes effect**).
 3. If no → fall back to the engine-directory copy.
 
-This order applies to **paths**, regardless of file type: scenes, sprites, audio, translations, wave scripts, maps, attack patterns, Souls, item tables all go through this logic.
+This order applies to **paths**, regardless of file type: scenes, sprites, audio, shaders, translations, wave scripts, maps, attack patterns, Souls, item tables all go through this logic.
 
 ---
 
@@ -44,6 +45,7 @@ This order applies to **paths**, regardless of file type: scenes, sprites, audio
 | Sound effect | `Game/Resources/Sounds/` | `Resources/Sounds/` |
 | Music | `Game/Resources/Music/` | `Resources/Music/` |
 | Font | `Game/Resources/Fonts/` | `Resources/Fonts/` |
+| Shader | `Game/Shaders/<name>.glsl` | `Scripts/Shaders/<name>.glsl` |
 | Translation (key overlay) | `Game/Localization/` | `Localization/` |
 | Wave script | `Game/Waves/<name>.lua` | `Scripts/Waves/<name>.lua` |
 | Attack Pattern | `Game/Attacks/<name>.lua` | `Scripts/Libraries/Battle/PlayerAttacks/<name>.lua` |
@@ -51,8 +53,9 @@ This order applies to **paths**, regardless of file type: scenes, sprites, audio
 | Map | Same relative path under `Game/` | `Maps/` |
 | Item table | `Game/Logics/items.lua` | `Scripts/Logics/items.lua` |
 
-!!! note "Two easy pitfalls"
+!!! note "Three easy pitfalls"
     - For **fonts**, just write the filename: `Fonts.New("determination_mono.ttf", 27)` will first look in `Game/Resources/Fonts/`. All font loading in the engine goes through this entry, so you don't need to change any call code — drop in a file with the same name and it gets swapped.
+    - **Shaders** can be overridden through both loading entries: `SE.graphics.newShader(...)` and `ImportFile(name, "shader")` check `Game/Shaders/` first, and accept `Game/Shaders/X.glsl`, `Scripts/Shaders/X.glsl` or the bare filename `X.glsl`; `ImportFile("X", "shader")` takes the name without an extension.
     - The engine fallback directory `Scripts/Logics/` for the **item table does not currently exist** (the engine does not ship this file), so in practice the item table now only has `Game/Logics/items.lua` as its single source. The same-directory `Game/Logics/init.lua` is even a hard require, with no fallback at all.
 
 ---

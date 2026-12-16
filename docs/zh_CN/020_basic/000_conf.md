@@ -1,5 +1,6 @@
 ---
 title: 初始化配置
+icon: material/update
 ---
 
 本页介绍作者信息、游戏图标、初始场景等内容的设置方式。
@@ -93,7 +94,7 @@ Global.SetVariable("Volume", {
 - `MainColor` 主色调。若想制作 `Underfell` 等AU，可以将此值设置为粉红色，绝大部分元素都会遵循这个颜色。
 - `EnableFriskDance` 在Overworld中启用屠杀之舞功能，引擎默认关闭（ `false` ）。
 - `Language` 语言文件，目前使用 `zh_CN` （简体中文）。
-- `UseRealTime(dt)` 使用现实时间。包括玩家移动在内均不会因卡顿造成影响。
+- `UseRealTime(dt)` 使用现实时间。包括玩家移动在内均不会因卡顿造成影响。开启后，精灵的 `velocity` / `move_speed` / `rotation` 会以 60 fps 为基准按 `dt` 积分，而不是每帧走一个固定像素值，因此同一个速度值在任何帧率下对应的实际时长都一致；关闭时保持原有的逐帧行为。`Sprites.FrameScale(dt)` 把这个系数（关闭为 1，开启为 `60*dt`）暴露给自定义移动代码，`Sprites.IsRealTime()` 用于读取开关。动画间隔本就以秒为单位，不受影响。
 - `ScreenShaders` 屏幕特效。
 - `FPS` 帧数。
 - `F2Room` 按下 `F2` 按键后会去的场景（各热键的作用见 [辅助开发 → 引擎热键](../070_develop/030_hotkeys.md) ）。

@@ -1,5 +1,6 @@
 ---
 title: Shaders
+icon: material/update
 ---
 
 **Shaders** are small GLSL programs that run on the GPU. You hand the frame to it, and per the rules you wrote, it decides **pixel by pixel** what color each point ends up being.
@@ -41,7 +42,8 @@ Its **return value** is the final color of this pixel (including alpha), directl
     For an image that fills the whole screen, `tex_coords` happens to equal "the normalized screen coordinates".
     Attach it to a 32×32 small image, and `tex_coords` still only runs between `0~1`
     — the effect gets "compressed into that 32×32 area" instead of filling the screen.
-    This is fundamentally different from ShaderToy's `fragCoord` (see the ShaderToy page for details).
+    This differs from `fragCoord` on ShaderToy and fragcoord.xyz, where the coordinate is in pixels
+    (see [Shader Conversion Library](./010_shadertoy.md)).
 
 ### Want to change shape, not color?
 
@@ -179,9 +181,14 @@ In the game you should see the whole screen gently swaying left and right. **Cha
 
 !!! tip "Two loading methods"
     - `SE.graphics.newShader("Scripts/Shaders/MyWave.glsl")` — directly give the file path.
-    - `ImportFile("MyWave", "shader")` — only give the name; the engine looks for `.glsl` under `Scripts/Shaders/` itself, and **throws a clear error with the path on compile failure**, which makes debugging easier.
+    - `ImportFile("MyWave", "shader")` — only give the name; the engine looks for `.glsl` under `Game/Shaders/` then `Scripts/Shaders/` itself, and **throws a clear error with the path on compile failure**, which makes debugging easier.
 
     You can also pass the GLSL code directly as a string, skipping a file ([ShaderToy Conversion Library](./010_shadertoy.md) does exactly this).
+
+!!! note "Shaders have two directories too"
+    Both `Game/Shaders/` and `Scripts/Shaders/` are searched, **Game area first**: `Game/Shaders/MyWave.glsl` wins when it exists, otherwise it falls back to `Scripts/Shaders/MyWave.glsl`. Both loading methods above follow this rule, whether you pass `Game/Shaders/...`, `Scripts/Shaders/...` or the bare filename `MyWave.glsl`.
+
+    Project-owned shaders are therefore best kept in `Game/Shaders/`: they move with `Game/` on migration, and they can override an engine shader of the same name (swapping out `PixelSmooth`, say) without touching the engine directory.
 
 !!! warning "Compile failure throws, not returns nil"
     A Shader syntax error makes `newShader` **throw directly**. When loading a shader from an uncertain source, wrap it in `pcall`, otherwise the whole scene fails to start. To check syntax ahead of time separately, use `SE.graphics.validateShader(code)`.
@@ -243,12 +250,12 @@ Each does only **one thing**, run it on a full-screen white image:
 
 - Use `SetShaders` to attach multiple shaders at once, and feel their **sequential stacking** effect.
 - Start touching **neighbor sampling** (like `Glow` sampling up/down/left/right pixels) and **multi-sampling** (blur, outline).
-- For big scenes, see [ShaderToy Conversion Library](./010_shadertoy.md), borrow community-ready code, then take it apart afterward.
+- For big scenes, see [Shader Conversion Library](./010_shadertoy.md), borrow community-ready code, then take it apart afterward.
 
 ### Recommended resources
 
 - **The Book of Shaders** (`thebookofshaders.com`) — the best free tutorial for concepts, focus on the "color / shape / random / noise" chapters. Note its examples are WebGL style; when porting to LÖVE, switch to `effect` + `Texel`.
-- **[ShaderToy](https://www.shadertoy.com/)** — a huge number of ready-made effects, usable directly with the engine's conversion library.
+- **[ShaderToy](https://www.shadertoy.com/)** and **[fragcoord.xyz](https://fragcoord.xyz/)** — a huge number of ready-made effects, usable directly with the engine's conversion library.
 - **The 7 shaders that ship with the engine** — the best "local examples", because their style is exactly the one this project maintains long-term.
 
 ---

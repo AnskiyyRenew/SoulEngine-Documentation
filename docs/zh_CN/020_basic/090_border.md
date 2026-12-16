@@ -1,8 +1,10 @@
 ---
 title: 边框
+icon: material/update
 ---
 
-部分作品（例如 `Undertale BNP` ）除居中的游戏画面外，还带有一圈外边框。
+原作 `UNDERTALE` 的 PS4 与 PS Vita 版本因画面以原生 4:3 比例显示，会在游戏画面四周加上一圈可选边框，可在 Settings 中切换。<br>
+其中的 `Dynamic` 边框随所在区域更换样式，包括 Ruins、Snowdin、Waterfall、Hotland、New Home 与 True Lab。引擎内置的边框图即对应这组边框。
 
 边框库位置： `Scripts/Libraries/Utils/Border.lua`
 
@@ -19,6 +21,8 @@ title: 边框
 
 - `name` 边框的代号。
 - `path` 边框的路径，从 `Resources/Sprites/Border/` 文件夹开始算起。
+
+解析顺序是 **Game 区优先**：若 `Game/Resources/Sprites/Border/` 下有同名文件，则加载那一份，否则回落到 `Resources/Sprites/Border/`。因此换皮只需把图放进 Game 区同名目录，不必改注册代码。
 
 ---
 
@@ -38,7 +42,7 @@ title: 边框
 使用 `Border.FadeIn(dur)` 来设置淡入持续时长（秒）。
 
 !!! example "其他函数"
-    - `SetImage(img)` 将边框切换到注册过的图片名字。
+    - `SetImage(img)` 将边框切换到注册过的图片名字；也可直接传相对 `Resources/Sprites/Border/` 的路径，解析规则同上。
     - `SetAlpha(a)` 设置边框的透明度，淡入淡出通过改变该值实现。
     - `FadeOut(dur)` 花费 `dur` 秒淡出消失。
     - `SetOpening(x, y)` 手动指定边框图上开窗（即游戏画面所在位置）的左上角像素坐标。

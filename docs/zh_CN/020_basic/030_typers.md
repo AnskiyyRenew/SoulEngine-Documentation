@@ -113,6 +113,10 @@ icon: material/update
     t.auto_wrap = true
     ```
 
+    - `NText` 用样式表里的 `autowrap` 字段控制同一件事， `SText` 与 `EText` 一样直接写 `typer.auto_wrap` 。
+    - 自动换行只决定在哪里折行，你自己写进文本的 `\n` 、 `\t` 与空格照常生效。
+    - 折行处的空格属于断行，不会画出来；行内的空格照常占位。
+
 ---
 
 ### NText 打字机
@@ -215,6 +219,19 @@ icon: material/update
     - `self:removePortrait()` 移除说话动画。
     - `self:showBubble(visible, dir, pos)` 显示 / 隐藏气泡（ `visible` 为 `false` 时隐藏）。
     - `self:nextSentence()` 结束当前句并等待玩家确认；确认后清空文本，开始下一句。
+
+!!! example "自动换行"
+
+    `SText` 读取 `typer.auto_wrap` ，默认**关闭**，关闭时整段文本排在一行里。
+
+    ```lua
+    local t = Typers.SText.New(build, {80, 60}, 0, {200, 0})
+    t.auto_wrap = true
+    ```
+
+    - 按 `size[1]` 折行，规则与 `EText` / `NText` 一致：英文**按单词**折、中文等宽字符**逐字**折，单个词比盒子还宽时才会硬断。
+    - 折行只在一个词的起点处计算， `setWaitTime()` / `setSpeed()` / `nextSentence()` 会把队列切开，测量不会跨过它们。
+    - `SText` 不处理 `* ` 对白前缀，因此没有悬挂缩进；需要缩进请自己写空格。
 
 ---
 
