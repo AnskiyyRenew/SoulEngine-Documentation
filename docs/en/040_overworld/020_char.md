@@ -1,5 +1,6 @@
 ---
 title: Character
+icon: material/update
 ---
 
 The little walking person in the Overworld. It is driven by a physics body, followed by a sprite, with the walking animation cycling through sprite frames.
@@ -41,7 +42,8 @@ The sprite's **anchor point is at the feet**, so `Char.currentSprite.y` is `20` 
 !!! example "Char properties"
     - `currentSprite` the current sprite object. `nil` before the player is spawned, so check for nil before writing scene logic.
     - `direction` current facing (`"up"` / `"down"` / `"left"` / `"right"`).
-    - `controlling` whether the **player can be controlled**. Dialogue, menus, and the save page all set this to `false`.
+    - `controlling` the **modal lock**: whether the player can act and start a dialog or interaction. Dialogue, menus, and the save page all set this to `false`; while it is `false`, `Overworld.dialogNew`, interactions and the menu all refuse to start.
+    - `cutscene` the **cutscene lock**: whether a scripted cutscene is suppressing player control. While `true`, the player cannot move, cannot trigger interactions and cannot open the menu, but `Overworld.dialogNew` still opens; the scene sets and clears it.
     - `isMoving` whether the player actually moved this frame.
     - `animationFrame` / `animationTime` walking animation frame number and timer.
     - `x` / `y` the spawn (or most recent `SetPosition`) coordinates.
@@ -53,6 +55,13 @@ The sprite's **anchor point is at the feet**, so `Char.currentSprite.y` is `20` 
 
 ## Locking Control
 
+The engine splits "locking the player" into two independent fields:
+
+| Field | Meaning | Stops movement | Stops interactions and menu | Blocks `dialogNew` |
+|---|---|---|---|---|
+| `Char.controlling` | Modal lock: a dialog, menu or save page owns the input | Yes | Yes | Yes |
+| `Char.cutscene` | Cutscene lock: a scripted cutscene suppresses player control | Yes | Yes | No |
+
 All interfaces that "interrupt the player" are implemented via `Char.controlling`:
 
 ```lua
@@ -63,8 +72,20 @@ Char.controlling = true    -- resume
 
 `Overworld.dialogNew`, `Save.Show`, `Chest.Show`, and the `Stat` menu all maintain it themselves, so in normal flow you don't need to worry — **unless you wrote something that needs to freeze the player**.
 
-!!! warning "Don't forget to unlock"
-    If it's set to `false` and never restored, the player can never move again, with no error message.
+Cutscene animations use `Char.cutscene`, so a dialog can still open during a cutscene:
+
+```lua
+Char.cutscene = true       -- cutscene starts: no movement, interactions or menu
+-- ... camera and animation ...
+Overworld.dialogNew({"* A line during the cutscene."})  -- still opens; only restores controlling when done
+-- ... the player stays frozen after the dialog ends ...
+Char.cutscene = false      -- cutscene ends: restore control
+```
+
+While `Char.cutscene` is `true`, `getInteractResult`, `onConfirm` and `RegisterInteract` callbacks are suppressed; to detect contact inside a cutscene, pass `false` as the fourth argument of `getTouchResult`. `Overworld.ChangeScene` checks only `Char.controlling`, so a cutscene script can still switch scenes directly.
+
+!!! warning "Don't forget to restore `controlling` or `cutscene`"
+    If set to `false` / `true` and never restored, the player can never move again, with no error message. `Char.Init()` resets `Char.cutscene` to `false` on every map load, but does not reset `Char.controlling`.
 
 ---
 
@@ -90,7 +111,7 @@ Char.friskdance = false
 
 `Char.Update` does four things each frame:
 
-1. Read the four arrow keys, compute the velocity (±2 per frame).
+1. Read the four arrow keys and compute the velocity (±2 per frame). The input read is skipped and the velocity stays `0` while `Char.controlling` is `false` or `Char.cutscene` is `true`.
 2. Remember the **first direction pressed**; it won't be stolen by another direction until released — so to turn around you must release first.
 3. Write the velocity into the physics body and let Box2D handle wall collisions.
 4. Let the sprite follow the physics body and switch walking frames by velocity.

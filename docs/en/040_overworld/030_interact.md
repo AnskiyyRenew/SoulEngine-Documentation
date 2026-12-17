@@ -31,15 +31,15 @@ The physics world's collision callback records the contacted objects into `World
         - `id` if omitted, returns `true` as long as the type matches.
         - `extra_key` if omitted (or passed a number), matches by `id`; if passed a **string**, matches by that named **custom property** (e.g. `"rr"`).
         - When matching by property, **the value of that property is returned** (not `true`) — if `rr` is `3`, it returns `3`, directly usable as a number.
-    - `Overworld.getTouchResult(obj_type, id, extra_key, respect_lock)` same as above, but checks **every** object in `touching` rather than only the last one touched. Pass `true` as the fourth argument to apply the same dialog/controlling gate as `getInteractResult`.
+    - `Overworld.getTouchResult(obj_type, id, extra_key, respect_lock)` same as above, but checks **every** object in `touching` rather than only the last one touched. Pass `true` as the fourth argument to apply the same dialog/controlling/cutscene gate as `getInteractResult`.
     - `Overworld.FindObject(obj_type, id, extra_key)` doesn't require being touched — searches the whole map directly and returns the runtime object table.
         - `obj_type` is normally written in **singular** (`"warp"` / `"mark"` / `"chest"`), internally concatenated into `objects["warps"]` for lookup. The plural key (`"warps"`) is also accepted.
 
 !!! warning "`getTouchResult` skips the lock by default"
-    Both `getInteractResult` and `onConfirm` have two gates: the frame right after a dialog ends returns `false`, and when `Char.controlling` is `false` they return `false`. <br>
-    **`getTouchResult` skips both unless you pass `true` as its fourth argument.** With the default, it only reads the `touching` list, so:
+    `getInteractResult` and `onConfirm` return `false` in these cases: the frame right after a dialog ends, when `Char.controlling` is `false`, and when `Char.cutscene` is `true`. <br>
+    **`getTouchResult` skips all of them unless you pass `true` as its fourth argument.** With the default, it only reads the `touching` list, so:
 
-    - It still returns `true` when the player is locked (in dialog / in menu);
+    - It still returns `true` when the player is locked (in dialog / in menu / in a cutscene);
     - When using it for triggers, it's easy to get "the confirm key that closed the dialog re-opens it". Pass `true` or add your own deduplication via `FLAG`.
 
 !!! tip "The 4th parameter of old scripts is ignored"
@@ -105,7 +105,7 @@ Overworld.RegisterInteract("warp", 2, function ()
 end, "touch")
 ```
 
-`RegisterInteract` returns the registration table; `Overworld.UnregisterInteract(entry)` removes it and `Overworld.ClearInteracts()` drops them all. `Overworld.Init` clears the list, so register after loading the map. Registered callbacks run inside `Overworld.Update` after the map/UI updates, and all modes respect the dialog / `Char.controlling` lock.
+`RegisterInteract` returns the registration table; `Overworld.UnregisterInteract(entry)` removes it and `Overworld.ClearInteracts()` drops them all. `Overworld.Init` clears the list, so register after loading the map. Registered callbacks run inside `Overworld.Update` after the map/UI updates, and all modes respect the dialog / `Char.controlling` lock and the `Char.cutscene` lock.
 
 ---
 
@@ -137,6 +137,10 @@ dialog.text._onComplete = function ()
     -- your own follow-up logic
 end
 ```
+
+!!! note "Calling `dialogNew` inside a cutscene"
+    `Overworld.dialogNew` checks only `Char.controlling`, not `Char.cutscene`, so it can be called while `Char.cutscene` is `true`.<br>
+    When the text finishes the engine restores only `Char.controlling` to `true`; `Char.cutscene` stays set, so the player remains locked until the scene clears it.
 
 ![OW-04](../img/040_overworld/ow_04_dialog.png)
 
@@ -220,10 +224,10 @@ return scene
     This prevents the infinite loop of "the confirm key that closed the dialog immediately re-opens it". <br>
     If you want to trigger two things in a row on that frame, the second will be swallowed — move it to the next frame, or write your own state machine.
 
-!!! warning "When `Char.controlling` is false, `getInteractResult` returns false"
-    `getInteractResult` and `onConfirm` return `false` while the player is locked. <br>
+!!! warning "When `Char.controlling` is false or `Char.cutscene` is true, `getInteractResult` returns false"
+    `getInteractResult` and `onConfirm` return `false` while the player is locked (modal lock or cutscene lock). <br>
     If you locked the player yourself but forgot to restore it, those interactions will **silently fail**. <br>
-    `getTouchResult` and `FindObject` ignore the field by default; pass `true` as `getTouchResult`'s fourth argument to opt into the same gate.
+    `getTouchResult` and `FindObject` ignore these fields by default; pass `true` as `getTouchResult`'s fourth argument to opt into the same gate.
 
 !!! tip "Make the dialog box follow the camera"
     When making your own UI, use `GetRelativePos(x, y)` to convert coordinates; don't write screen coordinates directly — the camera moves.

@@ -31,15 +31,15 @@ icon: material/update
         - `id` 省略时只要类型对就返回 `true` 。
         - `extra_key` 省略（或传数字）时按 `id` 匹配；传**字符串**时按该名字的**自定义属性**匹配（例如 `"rr"` ）。
         - 按属性匹配时**返回该属性的值**（不是 `true` ）：`rr` 为 `3` 时返回 `3` ，可直接作为编号使用。
-    - `Overworld.getTouchResult(obj_type, id, extra_key, respect_lock)` 同上，但检查 `touching` 里的**每一个**对象而不是只查最后碰到的那个。第四个参数传 `true` 时套用与 `getInteractResult` 相同的对话/控制锁。
+    - `Overworld.getTouchResult(obj_type, id, extra_key, respect_lock)` 同上，但检查 `touching` 里的**每一个**对象而不是只查最后碰到的那个。第四个参数传 `true` 时套用与 `getInteractResult` 相同的对话/控制/过场锁。
     - `Overworld.FindObject(obj_type, id, extra_key)` 不要求碰到，直接在整个地图上找，返回运行时对象表。
         - `obj_type` 一般写**单数**（ `"warp"` / `"mark"` / `"chest"` ），内部会拼成 `objects["warps"]` 去查；直接传复数键（ `"warps"` ）也可以。
 
 !!! warning "`getTouchResult` 默认跳过控制锁"
-    `getInteractResult` 和 `onConfirm` 都有两道闸：对话刚结束的那一帧返回 `false` ， `Char.controlling` 为 `false` 时也返回 `false` 。<br>
-    **`getTouchResult` 默认两道都跳过**，除非第四个参数传 `true`。它只读 `touching` 列表，所以：
+    `getInteractResult` 和 `onConfirm` 在这些情况下返回 `false` ：对话刚结束的那一帧、 `Char.controlling` 为 `false` 、 `Char.cutscene` 为 `true` 。<br>
+    **`getTouchResult` 默认全部跳过**，除非第四个参数传 `true`。它只读 `touching` 列表，所以：
 
-    - 玩家被锁着（对话中 / 菜单里）时它照样返回 `true` ；
+    - 玩家被锁着（对话中 / 菜单里 / 过场中）时它照样返回 `true` ；
     - 用它做触发时，关闭对话的那一次确认键会再次打开对话，需传 `true` 或自行添加 `FLAG` 等去重手段。
 
 !!! tip "旧脚本的第四个参数会被忽略"
@@ -105,7 +105,7 @@ Overworld.RegisterInteract("warp", 2, function ()
 end, "touch")
 ```
 
-`RegisterInteract` 返回注册表；`Overworld.UnregisterInteract(entry)` 单独移除，`Overworld.ClearInteracts()` 清空全部。`Overworld.Init` 会自动清空，所以注册要放在加载地图之后。回调在 `Overworld.Update` 的地图/UI 更新之后执行，四种模式都受对话/`Char.controlling` 锁约束。
+`RegisterInteract` 返回注册表；`Overworld.UnregisterInteract(entry)` 单独移除，`Overworld.ClearInteracts()` 清空全部。`Overworld.Init` 会自动清空，所以注册要放在加载地图之后。回调在 `Overworld.Update` 的地图/UI 更新之后执行，四种模式都受对话/`Char.controlling` 锁与 `Char.cutscene` 过场锁约束。
 
 ---
 
@@ -137,6 +137,10 @@ dialog.text._onComplete = function ()
     -- 后续逻辑
 end
 ```
+
+!!! note "过场中调用 `dialogNew`"
+    `Overworld.dialogNew` 只检查 `Char.controlling` ，不检查 `Char.cutscene` ，因此过场中（ `Char.cutscene = true` ）可以直接调用。<br>
+    文本播完后引擎只把 `Char.controlling` 恢复为 `true` ， `Char.cutscene` 保持不变，玩家仍处于过场锁定中，直到场景手动清除。
 
 ![OW-04](../img/040_overworld/ow_04_dialog.png)
 
@@ -220,10 +224,10 @@ return scene
     该锁用于避免关闭对话的那一次确认键立即再次打开对话的死循环。<br>
     在同一帧内连续触发两个交互时，第二个不会执行，需将其移至下一帧，或自行实现状态机。
 
-!!! warning "`Char.controlling` 为 false 时 `getInteractResult` 返回 false"
-    `getInteractResult` 与 `onConfirm` 在玩家被锁时返回 `false` 。<br>
+!!! warning "`Char.controlling` 为 false 或 `Char.cutscene` 为 true 时 `getInteractResult` 返回 false"
+    `getInteractResult` 与 `onConfirm` 在玩家被锁（模态锁或过场锁）时返回 `false` 。<br>
     锁定玩家后未恢复时，这些交互会**静默失效**。<br>
-    `getTouchResult` 与 `FindObject` 默认不看该字段；给 `getTouchResult` 第四个参数传 `true` 才套用同一门控。
+    `getTouchResult` 与 `FindObject` 默认不看这些字段；给 `getTouchResult` 第四个参数传 `true` 才套用同一门控。
 
 !!! tip "对话框要跟随镜头"
     自定义 UI 时使用 `GetRelativePos(x, y)` 换算坐标，不直接写入屏幕坐标——镜头位置会变化。

@@ -1,5 +1,6 @@
 ---
 title: 角色
+icon: material/update
 ---
 
 主世界中可移动的玩家角色。它由一个物理体驱动，一张贴图跟随，行走动画按贴图帧轮播。
@@ -41,7 +42,8 @@ Char.sprites = {
 !!! example "Char 属性"
     - `currentSprite` 当前贴图对象。玩家尚未生成时为 `nil` ，编写场景逻辑时需判空。
     - `direction` 当前朝向（ `"up"` / `"down"` / `"left"` / `"right"` ）。
-    - `controlling` **玩家能不能操作**。对话、菜单、存档页都会把它置为 `false` 。
+    - `controlling` **模态锁**：玩家能不能操作、发起对话和交互。对话、菜单、存档页都会把它置为 `false` ；为 `false` 时 `Overworld.dialogNew` 、交互与菜单均无法发起。
+    - `cutscene` **过场锁**：当前是否有脚本过场在压制玩家操作。为 `true` 时玩家不能移动、不能触发交互、不能打开菜单，但不阻止 `Overworld.dialogNew` ；由场景自行置位和清除。
     - `isMoving` 这一帧是否真的移动了。
     - `animationFrame` / `animationTime` 走路动画帧号与计时。
     - `x` / `y` 出生（或最近一次 `SetPosition` ）的坐标。
@@ -53,6 +55,13 @@ Char.sprites = {
 
 ## 锁定操作
 
+引擎把“锁玩家”拆成两个互不覆盖的字段：
+
+| 字段 | 语义 | 禁止移动 | 禁止交互与菜单 | 阻止 `dialogNew` |
+|---|---|---|---|---|
+| `Char.controlling` | 模态锁：对话、菜单、存档页等界面占用输入 | 是 | 是 | 是 |
+| `Char.cutscene` | 过场锁：脚本过场压制玩家操作 | 是 | 是 | 否 |
+
 所有**打断玩家**的界面都通过 `Char.controlling` 实现：
 
 ```lua
@@ -63,8 +72,20 @@ Char.controlling = true    -- 恢复
 
 `Overworld.dialogNew` 、 `Save.Show` 、 `Chest.Show` 与 `Stat` 菜单都会自行维护该字段，因此正常流程中无需干预——**除非自行实现了需要锁定玩家的界面**。
 
-!!! warning "未恢复 `controlling` 的后果"
-    设为 `false` 后未恢复时，玩家将持续无法移动，且不会有任何报错提示。
+过场动画使用 `Char.cutscene` ，这样过场中仍然可以弹出对话：
+
+```lua
+Char.cutscene = true       -- 过场开始：禁止移动、交互与菜单
+-- ... 镜头与动画 ...
+Overworld.dialogNew({"* 过场里的对话。"})  -- 仍可弹出；播完只恢复 controlling
+-- ... 对话结束后玩家仍保持不能移动 ...
+Char.cutscene = false      -- 过场结束：恢复操作
+```
+
+`Char.cutscene` 为 `true` 时， `getInteractResult` 、 `onConfirm` 与 `RegisterInteract` 回调也会失效；过场内部需要检测接触时，给 `getTouchResult` 第四个参数传 `false` 。 `Overworld.ChangeScene` 只检查 `Char.controlling` ，过场脚本仍可直接切场景。
+
+!!! warning "未恢复 `controlling` 或 `cutscene` 的后果"
+    设为 `false` / `true` 后未恢复时，玩家将持续无法移动，且不会有任何报错提示。 `Char.Init()` 会在每次地图载入时把 `Char.cutscene` 重置为 `false` ，但不会重置 `Char.controlling` 。
 
 ---
 
@@ -90,7 +111,7 @@ Char.friskdance = false
 
 `Char.Update` 每帧执行四步：
 
-1. 读取四个方向键，计算速度（每帧 `±2` ）。
+1. 读取四个方向键，计算速度（每帧 `±2` ）。 `Char.controlling` 为 `false` 或 `Char.cutscene` 为 `true` 时跳过输入读取，速度固定为 `0` 。
 2. 记录**第一个按下的方向**，在松开之前不会被其他方向取代，因此改变方向前必须先松开按键。
 3. 将速度写入物理体，由 Box2D 处理撞墙。
 4. 让贴图跟随物理体，并按速度切换行走帧。
