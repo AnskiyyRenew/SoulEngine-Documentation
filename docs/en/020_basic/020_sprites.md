@@ -1,6 +1,5 @@
 ---
 title: Sprites
-icon: material/update
 ---
 
 All art assets are handled through the Sprite library.

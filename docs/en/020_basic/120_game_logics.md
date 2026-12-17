@@ -1,6 +1,5 @@
 ---
 title: Game Logic and World Rules
-icon: material/update
 ---
 
 `Game/Logics/` is the part **unique to your game**: what the world looks like at the start, how levels rise, what the story switches are called, what's inside chests. Changing this **does not require touching the engine**.

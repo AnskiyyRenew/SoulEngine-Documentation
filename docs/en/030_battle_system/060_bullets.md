@@ -1,6 +1,5 @@
 ---
 title: Bullet Library
-icon: material/update
 ---
 
 The bullet library is ready-made parts that encapsulate the original game's bones, walls, and blasters.

@@ -69,6 +69,49 @@ return scene
 
 Objects like boxes and signs that are "sometimes in front, sometimes behind" are automatically switched between `BelowPlayer` and `UponPlayer` by the engine **every frame** based on the player's position — you don't need to worry about it.
 
+### Accessing Layers
+
+!!! example "Layer access"
+    - `Overworld.GetLayer(name)` returns the handle (a `Layers` layer interface) for one of the engine layers above, or `nil` if not found.
+    - `Overworld.GetLayers()` returns every engine layer handle in draw order.
+    - `Overworld.GetMapLayer(name_or_index)` returns a Tiled layer of the current map (the `tilelayer` / `objectgroup` / `imagelayer` entries parsed by STI) by name or 1-based index; returns `nil` before a map is loaded or when not found.
+    - `Overworld.GetMapLayers()` returns every Tiled layer of the current map in draw order (grouped layers carry a `Group.` name prefix).
+
+Once you hold a handle you can change how it draws; the two kinds are operated differently:
+
+```lua
+local floor = Overworld.GetMapLayer("Floor")
+floor.visible = false                       -- hide
+floor.opacity = 0.6                         -- opacity
+floor.tintcolor = {255, 180, 180, 255}      -- 0-255 RGBA tint
+
+-- Hijack a Tiled layer's draw: keep the original draw inside a shader
+local draw = floor.draw
+floor.draw = function ()
+    local prev = love.graphics.getShader()
+    love.graphics.setShader(my_shader)
+    draw()
+    if prev then
+        love.graphics.setShader(prev)
+    else
+        love.graphics.setShader()
+    end
+end
+```
+
+```lua
+local gui = Overworld.GetLayer("GUI")
+gui:set_shader(my_shader)             -- apply a shader for this layer, then restore
+gui:set_draw(function (default_draw)  -- wrap this layer's draw; skip default_draw to hide it
+    default_draw()
+end)
+gui:set_draw(nil)                     -- remove the wrapper
+```
+
+!!! note "Handles follow the current map"
+    Reloading the map or switching scenes replaces the layer objects, so call `Overworld.GetMapLayer` / `GetMapLayers` again after that. <br>
+    A Tiled layer's `draw` is a plain function field you can replace directly; STI calls it in layer order every time it redraws the map canvas.
+
 ---
 
 ## Loading the Map

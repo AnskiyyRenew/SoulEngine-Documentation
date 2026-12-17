@@ -1,6 +1,5 @@
 ---
 title: Shaders
-icon: material/update
 ---
 
 **Shaders** are small GLSL programs that run on the GPU. You hand the frame to it, and per the rules you wrote, it decides **pixel by pixel** what color each point ends up being.

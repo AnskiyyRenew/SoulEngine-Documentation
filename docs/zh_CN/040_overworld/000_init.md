@@ -69,6 +69,49 @@ return scene
 
 箱子、告示牌这类遮挡关系随玩家位置变化的物件，引擎会**每帧**按玩家位置自动在 `BelowPlayer` 与 `UponPlayer` 之间切换，无需手动处理。
 
+### 获取图层
+
+!!! example "图层访问"
+    - `Overworld.GetLayer(name)` 返回上表某个引擎图层的句柄（ `Layers` 图层接口），找不到返回 `nil` 。
+    - `Overworld.GetLayers()` 按绘制顺序返回全部引擎图层句柄。
+    - `Overworld.GetMapLayer(name_or_index)` 返回当前地图的 Tiled 图层（ STI 解析出的 `tilelayer` / `objectgroup` / `imagelayer` ），可用图层名或从 1 开始的序号；未载入地图或找不到返回 `nil` 。
+    - `Overworld.GetMapLayers()` 按绘制顺序返回当前地图的全部 Tiled 图层（分组图层名会带 `Group.` 前缀）。
+
+拿到句柄后可以直接改它的绘制状态，两种图层的操作方式不同：
+
+```lua
+local floor = Overworld.GetMapLayer("Floor")
+floor.visible = false                       -- 隐藏
+floor.opacity = 0.6                         -- 透明度
+floor.tintcolor = {255, 180, 180, 255}      -- 0-255 RGBA 着色
+
+-- 劫持 Tiled 图层绘制：保留原绘制并包一层 shader
+local draw = floor.draw
+floor.draw = function ()
+    local prev = love.graphics.getShader()
+    love.graphics.setShader(my_shader)
+    draw()
+    if prev then
+        love.graphics.setShader(prev)
+    else
+        love.graphics.setShader()
+    end
+end
+```
+
+```lua
+local gui = Overworld.GetLayer("GUI")
+gui:set_shader(my_shader)             -- 整层绘制期间启用 shader，结束恢复
+gui:set_draw(function (default_draw)  -- 劫持整层绘制；不调 default_draw 即整层不画
+    default_draw()
+end)
+gui:set_draw(nil)                     -- 取消劫持
+```
+
+!!! note "句柄跟随当前地图"
+    地图重载或切换场景后图层对象会换新，需要重新调用 `Overworld.GetMapLayer` / `GetMapLayers` 。<br>
+    Tiled 图层的 `layer.draw` 是普通函数字段，直接替换即可；STI 在每次重绘地图画布时按图层顺序调用它。
+
 ---
 
 ## 载入地图

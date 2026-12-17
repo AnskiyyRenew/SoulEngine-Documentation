@@ -1,6 +1,5 @@
 ---
 title: Object Inspector
-icon: material/update
 ---
 
 `Debugger` is an **in-game object inspector** built on the engine's [GUI library](../020_basic/160_gui.md): it lists every selectable sprite, lets you click and drag them on screen, edits their transform values in real time, and exports the result as code. It replaces the first-generation debugger, which drew everything by hand and edited values through the keyboard.

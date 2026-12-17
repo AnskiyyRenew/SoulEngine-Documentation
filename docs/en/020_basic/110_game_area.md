@@ -1,6 +1,5 @@
 ---
 title: Game Area and Asset Override
-icon: material/update
 ---
 
 `Game/` is the **root directory of content that belongs to each game itself** — this is the `Game area` repeatedly mentioned throughout this documentation.<br>

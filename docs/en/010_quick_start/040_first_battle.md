@@ -1,6 +1,5 @@
 ---
 title: Your first battle
-icon: material/update
 ---
 
 This page is path A: building a playable battle from scratch. After finishing it, an enemy appears on screen and you can resolve one attack and sit through one enemy turn.

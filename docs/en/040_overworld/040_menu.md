@@ -1,6 +1,5 @@
 ---
 title: Menu · Save · Chest
-icon: material/update
 ---
 
 The Overworld's "pop-up that covers the screen" interfaces are all built by the engine — you only need to call them.

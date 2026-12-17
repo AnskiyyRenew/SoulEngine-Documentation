@@ -1,6 +1,5 @@
 ---
 title: Character
-icon: material/update
 ---
 
 The little walking person in the Overworld. It is driven by a physics body, followed by a sprite, with the walking animation cycling through sprite frames.

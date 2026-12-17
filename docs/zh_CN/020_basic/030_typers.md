@@ -1,6 +1,5 @@
 ---
 title: 打字机
-icon: material/update
 ---
 
 打字机位置： `Scripts/Libraries/Typers/` 文件夹。

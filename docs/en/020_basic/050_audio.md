@@ -1,6 +1,5 @@
 ---
 title: Audio
-icon: material/update
 ---
 
 In the engine, audio is divided into two categories:

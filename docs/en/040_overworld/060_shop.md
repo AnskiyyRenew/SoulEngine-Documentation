@@ -1,6 +1,5 @@
 ---
 title: Shop
-icon: material/update
 ---
 
 The Shop is **an independent scene**, not a page overlaid on the Overworld. When the player walks to the shop door, switch scene into it; when leaving, switch back to `DATA.room`.

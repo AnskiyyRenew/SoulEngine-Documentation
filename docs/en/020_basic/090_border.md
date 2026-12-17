@@ -1,6 +1,5 @@
 ---
 title: Border
-icon: material/update
 ---
 
 Because the game is displayed at its native 4:3 ratio, the PS4 and PS Vita versions of the original `UNDERTALE` add an optional border around the game screen, selectable from Settings.<br>

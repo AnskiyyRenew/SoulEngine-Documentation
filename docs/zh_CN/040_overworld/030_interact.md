@@ -152,7 +152,7 @@ end
     - `Overworld.ChangeScene(scene, mark, direction)` 淡出并切换到另一个场景。
         - `scene` 目标场景名，例如 `"Overworld.scene_ruins"` 。
         - `mark` 落到目标地图的第几个出生点，默认 `1` 。
-        - `direction` 落地后的朝向，默认 `"down"` 。
+        - `direction` 落地后的朝向。传了就以它为准；不传则先用目标 mark 在 Tiled 里写的 `direction` ，都没有才用 `"down"` 。
 
 它会立刻锁住玩家、开始淡出，等到黑幕全黑时才真正切场景。同时把 `DATA.room` / `marker` / `direction` 写进存档。
 

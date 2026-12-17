@@ -1,5 +1,6 @@
 ---
 title: 图层系统
+icon: material/update
 ---
 
 除贴图与打字机外，也可直接使用图层创建内容，由图层管理。
@@ -53,6 +54,7 @@ title: 图层系统
 
 ??? example "图层操作"
     - `get_layer(name)` 返回这个名字的图层，如果不存在直接返回 `nil` 。
+    - `get_layers()` 按绘制顺序返回全部图层接口（以图层数值从小到大排序）。
     - `remove_layer(name)` 删除符合这个名字的图层。
     - `set_layer_active(name, active)` 是否开启这个名字的图层。
     - `add(obj)` 给一个图层添加物体。
@@ -73,6 +75,22 @@ title: 图层系统
     - `external_count()` 返回图层中当前的 `external` 绘制操作数量。
     - `find_by_id(id)` 通过唯一 `_id` 属性查找图层、物体或 `external` 绘制操作。
     - `debug()` 打印当前图层的内部信息，包括物体数量、层数与 `external` 绘制操作数量等。
+
+图层接口除 `add` / `remove` / `clear` / `draw` / `count` / `get_objects` / `set_layer` / `set_active` / `is_active` 外，还提供绘制包装与着色器方法：
+
+!!! example "图层接口方法"
+    - `set_draw(func)` 用 `func(default_draw)` 替换该图层的绘制：调用 `default_draw()` 画本层全部对象与 `external` ，不调用即可隐藏本层；传 `nil` 恢复默认。
+    - `get_draw()` 返回当前绘制包装函数，未设置为 `nil` 。
+    - `set_shader(shader)` 在本图层绘制期间启用 `shader` ，结束后恢复之前的 shader ；传 `nil` 清除。
+    - `get_shader()` 返回当前生效的图层 shader 。
+
+```lua
+local gui = Layers.get_layer("GUI")
+gui:set_shader(my_shader)
+gui:set_draw(function (default_draw)
+    default_draw()
+end)
+```
 
 ---
 

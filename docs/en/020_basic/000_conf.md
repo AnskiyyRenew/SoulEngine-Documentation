@@ -1,6 +1,5 @@
 ---
 title: Initialization Configuration
-icon: material/update
 ---
 
 Here you can set author info, the game icon, the initial Scene, and similar options.

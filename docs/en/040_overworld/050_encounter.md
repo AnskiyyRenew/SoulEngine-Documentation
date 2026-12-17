@@ -1,6 +1,5 @@
 ---
 title: Encounter
-icon: material/update
 ---
 
 Overworld encounters are the "walk enough steps and bump into a monster" kind: the player accumulates a timer with each step, and when it fills, plays a `!` animation then switches to the Battle scene.

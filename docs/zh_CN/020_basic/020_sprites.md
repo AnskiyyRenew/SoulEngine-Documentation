@@ -1,6 +1,5 @@
 ---
 title: 贴图
-icon: material/update
 ---
 
 所有的美术资源都将使用贴图库来完成。

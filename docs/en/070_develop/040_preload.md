@@ -1,6 +1,5 @@
 ---
 title: Asset Preloading
-icon: material/update
 ---
 
 Decode an entire directory of assets into the cache in advance, so that the first use of `Sprites.CreateSprite` and `Audio.PlaySound` / `PlayMusic` afterwards **no longer stutters**.

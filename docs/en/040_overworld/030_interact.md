@@ -152,7 +152,7 @@ end
     - `Overworld.ChangeScene(scene, mark, direction)` fades out and switches to another scene.
         - `scene` the target scene name, e.g. `"Overworld.scene_ruins"`.
         - `mark` which spawn point of the target map to land on, default `1`.
-        - `direction` facing after landing, default `"down"`.
+        - `direction` facing after landing. When given it wins; when omitted the target mark's Tiled `direction` is used, and `"down"` only if neither exists.
 
 It immediately locks the player and begins fading out, and only actually switches the scene once the black overlay is fully dark. At the same time it writes `DATA.room` / `marker` / `direction` into the save.
 

@@ -1,6 +1,5 @@
 ---
 title: Shader 转换库
-icon: material/update
 ---
 
 [ShaderToy](https://www.shadertoy.com/) 与 [fragcoord.xyz](https://fragcoord.xyz/) 上都有大量现成的 GLSL 片元着色器，

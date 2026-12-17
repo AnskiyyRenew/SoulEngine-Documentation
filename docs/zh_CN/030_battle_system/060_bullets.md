@@ -1,6 +1,5 @@
 ---
 title: 弹幕库
-icon: material/update
 ---
 
 弹幕库提供原版中骨头、骨墙、追踪炮的封装实现。

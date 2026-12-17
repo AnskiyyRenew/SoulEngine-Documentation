@@ -1,6 +1,5 @@
 ---
 title: 边框
-icon: material/update
 ---
 
 原作 `UNDERTALE` 的 PS4 与 PS Vita 版本因画面以原生 4:3 比例显示，会在游戏画面四周加上一圈可选边框，可在 Settings 中切换。<br>

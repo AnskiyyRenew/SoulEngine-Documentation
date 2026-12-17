@@ -1,6 +1,5 @@
 ---
 title: Battle Initialization
-icon: material/update
 ---
 
 ---

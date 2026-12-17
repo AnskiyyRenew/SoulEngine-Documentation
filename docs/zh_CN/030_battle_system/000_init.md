@@ -1,6 +1,5 @@
 ---
 title: 战斗初始化
-icon: material/update
 ---
 
 ---

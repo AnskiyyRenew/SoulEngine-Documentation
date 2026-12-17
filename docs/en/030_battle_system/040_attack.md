@@ -1,6 +1,5 @@
 ---
 title: Attack Pattern
-icon: material/update
 ---
 
 After pressing the `Fight` button, picking an enemy, and pressing confirm, the **back-and-forth sliding calibration bar** that appears in the middle of the screen is the Attack Pattern (`PlayerAttack`) at work.

@@ -1,6 +1,5 @@
 ---
 title: Turn Script
-icon: material/update
 ---
 
 Everything that happens during the enemy's turn is written in the **Turn Script** (`Wave`): how bullets come out, when they come out, and when they finish after coming out.

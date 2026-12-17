@@ -1,5 +1,6 @@
 ---
 title: Layers System
+icon: material/update
 ---
 
 Besides sprites and Typers, we can also directly use Layers to create content, managed directly under the Layers.
@@ -53,6 +54,7 @@ Besides creating, you can also perform operations like removal; the table below 
 
 ??? example "Layer operations"
     - `get_layer(name)` Returns the Layer with this name, returns `nil` directly if it does not exist.
+    - `get_layers()` Returns every layer interface in draw order, sorted by layer value.
     - `remove_layer(name)` Deletes the Layer matching this name.
     - `set_layer_active(name, active)` Whether to enable the Layer with this name.
     - `add(obj)` Adds an object to a Layer.
@@ -73,6 +75,22 @@ Besides creating, you can also perform operations like removal; the table below 
     - `external_count()` Returns how many `external` draw operations are now in the Layer.
     - `find_by_id(id)` Finds a Layer, object, or `external` draw operation via the unique `_id` property.
     - `debug()` Prints the Layer's current internal info, including how many objects, how many layers, how many `external` draw operations, etc.
+
+Besides `add` / `remove` / `clear` / `draw` / `count` / `get_objects` / `set_layer` / `set_active` / `is_active`, a layer interface also offers draw-wrapping and shader methods:
+
+!!! example "Layer interface methods"
+    - `set_draw(func)` replaces how this layer draws with `func(default_draw)`: call `default_draw()` to draw all objects and `external` entries of the layer, or skip it to hide the layer; pass `nil` to restore the default.
+    - `get_draw()` returns the current draw wrapper, or `nil` when unset.
+    - `set_shader(shader)` enables `shader` while this layer draws and restores the previous shader afterwards; pass `nil` to clear it.
+    - `get_shader()` returns the current layer shader.
+
+```lua
+local gui = Layers.get_layer("GUI")
+gui:set_shader(my_shader)
+gui:set_draw(function (default_draw)
+    default_draw()
+end)
+```
 
 ---
 

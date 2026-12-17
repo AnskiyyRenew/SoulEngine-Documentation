@@ -1,6 +1,5 @@
 ---
 title: Game 区与资源覆盖
-icon: material/update
 ---
 
 `Game/` 是**每个游戏自己的内容根目录**，也就是本文档中反复出现的 `Game 区` 。<br>

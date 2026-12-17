@@ -1,6 +1,5 @@
 ---
 title: 音频
-icon: material/update
 ---
 
 引擎中，音频被分为两类：

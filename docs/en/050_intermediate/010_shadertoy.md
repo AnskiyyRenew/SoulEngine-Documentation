@@ -1,6 +1,5 @@
 ---
 title: Shader Conversion Library
-icon: material/update
 ---
 
 [ShaderToy](https://www.shadertoy.com/) and [fragcoord.xyz](https://fragcoord.xyz/) both host ready-made GLSL fragment shaders, but each uses its own uniforms and entry point. This library **rewrites** either style into a Shader that LÖVE can compile, so porting is a copy-paste.

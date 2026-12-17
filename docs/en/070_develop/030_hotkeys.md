@@ -1,6 +1,5 @@
 ---
 title: Engine Hotkeys
-icon: material/update
 ---
 
 The engine has a set of operation and debugging hotkeys. **Most take effect only in the development build (`_RELEASED = false`)** and are automatically disabled after packaging.
