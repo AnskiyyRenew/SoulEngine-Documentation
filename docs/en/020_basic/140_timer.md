@@ -1,5 +1,6 @@
 ---
 title: Timer
+icon: material/update
 ---
 
 Execute some code after a number of frames or seconds.
@@ -128,5 +129,5 @@ t:unpause()   -- resume
 ## Caveats
 
 - **Must `Update` every frame**: without calling it, the timer stays frozen in place forever.
-- **The frame-based version follows the frame rate**: the "frames" of `runFrame` are determined by how often `Update` is called; dropped frames / different machines will change it accordingly. For stable rhythm, use `runSecond`.
+- **The frame-based version follows the frame rate**: the "frames" of `runFrame` are determined by how often `Update` is called; dropped frames / different machines will change it accordingly (with `UseRealTime(dt)` on, `Update` is called on fixed 60 Hz ticks so the interval stays constant). For stable rhythm, use `runSecond`.
 - **Auto-reclaim**: `runFrame` / `runSecond` end on their own after firing `count` times; `during*` ends after the duration segment runs out. After ending, they are removed on the next `Update`.

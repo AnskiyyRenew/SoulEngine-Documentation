@@ -1,5 +1,6 @@
 ---
 title: 初始化配置
+icon: material/update
 ---
 
 本页介绍作者信息、游戏图标、初始场景等内容的设置方式。
@@ -93,9 +94,9 @@ Global.SetVariable("Volume", {
 - `MainColor` 主色调。若想制作 `Underfell` 等AU，可以将此值设置为粉红色，绝大部分元素都会遵循这个颜色。
 - `EnableFriskDance` 在Overworld中启用屠杀之舞功能，引擎默认关闭（ `false` ）。
 - `Language` 语言文件，目前使用 `zh_CN` （简体中文）。
-- `UseRealTime(dt)` 使用现实时间。包括玩家移动在内均不会因卡顿造成影响。开启后，精灵的 `velocity` / `move_speed` / `rotation` 会以 60 fps 为基准按 `dt` 积分，而不是每帧走一个固定像素值，因此同一个速度值在任何帧率下对应的实际时长都一致；关闭时保持原有的逐帧行为。`Sprites.FrameScale(dt)` 把这个系数（关闭为 1，开启为 `60*dt`）暴露给自定义移动代码，`Sprites.IsRealTime()` 用于读取开关。动画间隔本就以秒为单位，不受影响。
+- `UseRealTime(dt)` 模拟时钟开关，默认关闭（`false`）。开启后 `main.lua` 用累加器把渲染帧时间折算成固定的 1/60 秒 tick，输入、`Tween`、`Sprites`、`Typers`、场景 `update` 与 `Camera` 都只按 tick 推进：30、60、240 帧下游戏速度一致，按帧写死的数值（如 `spr.x = spr.x + 2`）不用改成 `dt` 也能保持 60 fps 的节奏；卡顿时每帧最多补 5 个 tick，超出部分丢弃，表现为短暂变慢而不是跳步。关闭时每个渲染帧就是一次模拟步进，速度随帧率变化。音频、`Border`、内存保护、调试工具与网络两种模式下都按真实帧时间更新。`Sprites.FrameScale(dt)`（关闭为 1，开启为 `60*dt`）与 `Sprites.IsRealTime()` 保留给自定义移动代码。
 - `ScreenShaders` 屏幕特效。
-- `FPS` 帧数。
+- `FPS` 帧数，默认 60。开启 `UseRealTime(dt)` 后只影响画面流畅度，不改变游戏速度；关闭时游戏速度随它变化。
 - `F2Room` 按下 `F2` 按键后会去的场景（各热键的作用见 [辅助开发 → 引擎热键](../070_develop/030_hotkeys.md) ）。
 - `Volume` 音量大小。
 

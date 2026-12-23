@@ -1,5 +1,6 @@
 ---
 title: 计时器
+icon: material/update
 ---
 
 计时器用于在指定的帧数或秒数之后执行代码。
@@ -128,5 +129,5 @@ t:unpause()   -- 继续
 ## 注意事项
 
 - **必须每帧调用 `Update`**：不调用时计时器不会推进。
-- **按帧的版本与帧率相关**：`runFrame` 的帧由 `Update` 的调用频次决定，掉帧或更换设备时计时间隔会随之变化；需要固定的时间间隔时使用 `runSecond` 。
+- **按帧的版本与帧率相关**：`runFrame` 的帧由 `Update` 的调用频次决定，掉帧或更换设备时计时间隔会随之变化（开启 `UseRealTime(dt)` 后 `Update` 固定在 60 Hz tick 上调用，间隔随之固定）；需要固定的时间间隔时使用 `runSecond` 。
 - **自动回收**：`runFrame` / `runSecond` 触发满 `count` 次后自行结束；`during*` 在持续段跑完后结束。结束后会在下一次 `Update` 被移除。

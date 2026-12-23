@@ -1,5 +1,6 @@
 ---
 title: Step Hook
+icon: material/update
 ---
 
 `Step` is not a library function — it is a **convention field**: attach it to an object, and the engine calls it once per frame whenever it finds it there.
@@ -89,7 +90,7 @@ shadow.Step = function (self, dt)
 end
 ```
 
-The body of `Sprites.ShadowSprite()` (`Sprites.lua`). **This is what `dt` is for** — don't hardcode a fixed step like "+1 per frame", or the speed will drift with the frame rate.
+The body of `Sprites.ShadowSprite()` (`Sprites.lua`). **This is what `dt` is for** — don't hardcode a fixed step like "+1 per frame", or the speed will drift with the frame rate while `UseRealTime(dt)` is off. With it on, the simulation advances in fixed 60 Hz ticks so hard-coded steps stay frame-rate independent, but `dt` is still recommended for new code.
 
 ---
 

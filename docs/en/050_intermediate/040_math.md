@@ -1,5 +1,6 @@
 ---
 title: Math Tutorial
+icon: material/update
 ---
 
 This page doesn't cover math derivations; it only covers **how to write it in SoulEngine and what it does**.
@@ -116,7 +117,7 @@ What `x` is is up to you; the engine has two ready-made time sources:
 
 | Variable | Meaning | Note |
 |---|---|---|
-| `Battle.TIME_F` | Frame count since battle start, +1 per frame | Simple, but speed follows frame rate |
+| `Battle.TIME_F` | Frame count since battle start, +1 per frame | Simple; speed follows frame rate while `UseRealTime(dt)` is off |
 | `Battle.TIME_R` | Seconds since battle start, +dt per frame | Frame-rate independent, recommended |
 
 !!! example "How long one swing, what ω to fill"
@@ -262,6 +263,7 @@ end
 !!! warning "Driving with frame count, speed follows frame rate"
     `math.sin(math.rad(Battle.TIME_F * 6))` is one trip per second at 60fps, but **0.5 seconds per trip** on a 120fps high-refresh screen.
     For frame-rate independence, uniformly use `Battle.TIME_R * 360 / seconds`.
+    With `UseRealTime(dt)` on, the simulation advances in fixed 60 Hz ticks, so both the frame-count and seconds formulas stay independent of the render rate; the difference above only applies while the switch is off.
 
 !!! warning "Don't forget to multiply by A"
     `math.sin(...)` returns a value between ±1; writing it directly into `x` moves only 1 pixel.
@@ -488,6 +490,7 @@ The correct order is always **scale → rotate → translate**:
 
     Here `speeds.rotation = 15` is **15 degrees per frame**, not per second.
     On a 120Hz machine the rotation is twice as fast. For frame-rate-independent rotation, scale `speeds` by `dt` yourself outside.
+    With `UseRealTime(dt)` on, the simulation advances in fixed 60 Hz ticks and the speed is the same at any frame rate; the difference above only applies while the switch is off.
 
 !!! warning "Scale only reads xscale/yscale"
     `FollowShape`'s `w = width * xscale` only looks at the sprite's own scale field, not parents, not layer scale. For a sprite under a parent node, multiply in the parent's factor yourself.

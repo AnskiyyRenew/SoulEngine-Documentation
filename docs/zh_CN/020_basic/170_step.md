@@ -1,5 +1,6 @@
 ---
 title: Step 每帧回调
+icon: material/update
 ---
 
 `Step` 不是一个库函数，而是一个**约定字段**：把它挂在对象上，引擎每帧发现它存在，就调用一次。
@@ -89,7 +90,7 @@ shadow.Step = function (self, dt)
 end
 ```
 
-该段代码即 `Sprites.ShadowSprite()` 的实现（ `Sprites.lua` ）。使用 `dt` 时应采用上述写法，固定步长（每帧 +1）会使速度随帧率变化。
+该段代码即 `Sprites.ShadowSprite()` 的实现（ `Sprites.lua` ）。使用 `dt` 时应采用上述写法：默认关闭 `UseRealTime(dt)` 时，固定步长（每帧 +1）会使速度随帧率变化；开启后模拟按固定 60 Hz tick 推进，写死步长在各帧率下速度一致，但新代码仍推荐用 `dt` 。
 
 ---
 

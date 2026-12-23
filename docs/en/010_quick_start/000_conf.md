@@ -1,5 +1,6 @@
 ---
 title: Modifying Game Information
+icon: material/update
 ---
 
 This page is part of the **common base** — both paths need it.
@@ -128,9 +129,9 @@ Below is an explanation of all **global variables**.
 - `FirstRoom` the initial room; upon entering the engine you'll go directly into this room's path. The engine default is `Battle.scene_battle_init`; to switch to your own scene, write it again in `Game/conf_pure.lua`. <u>Scenes live in `Scripts/Scenes/`; to override an engine-built-in scene, put a same-named file in `Game/Scenes/`, where the Game area takes priority.</u>
 - `MainColor` the game's main color tone; most of the engine's attacks and text, etc. will follow the color defined by this variable. If you want to make an `Underfell` fan game, you can try pink.
 - `Language` the language the game uses. <u>The engine first checks `Game/Localization/`, then falls back to `Localization/` for missing keys</u>; if there's no specific language, write it yourself.
-- `UseRealTime(dt)` usually `false` (off); if enabled, all movement operations will use **real time**.
+- `UseRealTime(dt)` simulation clock switch, off by default (`false`). When enabled the game advances on fixed 60 Hz ticks, so speed stays the same at any frame rate — including hard-coded per-frame movement values such as `x = x + 2`; when off the speed follows the render frame rate.
 - `ScreenShaders` no need to worry about it for now.
-- `FPS` defaults to 60, can be modified.
+- `FPS` defaults to 60, can be modified. With `UseRealTime(dt)` on it only affects how smooth the picture is, not game speed.
 - `F2Room` the scene returned to after pressing the `F2` key, defaults to `scene_logo`.
 - `Volume` the default volume; if you want to set the global volume later, modify this variable.
 - `ControllerSimulation` can simulate touchscreen control mode.

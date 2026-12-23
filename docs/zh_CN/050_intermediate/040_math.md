@@ -1,5 +1,6 @@
 ---
 title: 数学教程
+icon: material/update
 ---
 
 本页不做数学推导，只说明**在 SoulEngine 里的写法与运行效果**。
@@ -117,7 +118,7 @@ y = A * sin(ω * x + φ)
 
 | 变量 | 含义 | 备注 |
 |---|---|---|
-| `Battle.TIME_F` | 战斗开始后的**帧数**，每帧 +1 | 写法简单，但速度跟着帧率走 |
+| `Battle.TIME_F` | 战斗开始后的**帧数**，每帧 +1 | 写法简单；默认关闭 `UseRealTime(dt)` 时速度跟着帧率走 |
 | `Battle.TIME_R` | 战斗开始后的**秒数**，每帧 +dt | 帧率无关 |
 
 !!! example "周期与 ω 的对应关系"
@@ -264,6 +265,7 @@ end
     `math.sin(math.rad(Battle.TIME_F * 6))` 在 60fps 下是 1 秒一趟，
     在 120fps 的高刷屏上就是 **0.5 秒一趟**。
     要帧率无关请统一用 `Battle.TIME_R * 360 / 秒数` 。
+    开启 `UseRealTime(dt)` 后模拟固定按 60 Hz tick 推进，帧数与秒数两种写法都不再随帧率变化；上述差异只在默认关闭时出现。
 
 !!! warning "别忘了乘 A"
     `math.sin(...)` 的返回值在 ±1 之间，直接写进 `x` 只会动 1 像素。
@@ -498,6 +500,7 @@ return side_touching(player, -psin * 10, pcos * 10)
 
     这里的 `speeds.rotation = 15` 是**每帧 15 度**，不是每秒。
     120Hz 的机器上旋转会快一倍。要做帧率无关的旋转，自己在外面按 `dt` 调 `speeds` 。
+    开启 `UseRealTime(dt)` 后模拟按固定 60 Hz tick 推进，各帧率下速度一致；上述差异只在默认关闭时出现。
 
 !!! warning "缩放只吃 xscale/yscale"
     `FollowShape` 里的 `w = width * xscale` 只看贴图自己的缩放字段，

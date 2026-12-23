@@ -1,5 +1,6 @@
 ---
 title: 修改游戏信息
+icon: material/update
 ---
 
 本页属于**通用底座**的一部分，两条路线都要用到。
@@ -128,9 +129,9 @@ Guard = ImportFile("Engine.MemorySafety")
 - `FirstRoom` 初始化房间，进入引擎后会直接进入此路径的房间。引擎默认值是 `Battle.scene_battle_init` ，想换成自己的场景就在 `Game/conf_pure.lua` 里重新写一次。 <u>场景放在 `Scripts/Scenes/` ；要覆盖引擎自带场景，就在 `Game/Scenes/` 里放同名文件，Game 区优先。</u>
 - `MainColor` 游戏主色调，大部分攻击与文本等都会遵循此变量定义的颜色，如需制作 `Underfell` 同人，可使用粉红色。
 - `Language` 游戏使用的语言， <u>引擎先查 `Game/Localization/` ，缺的键再回退 `Localization/`</u> ，若无特定语言请自行编写。
-- `UseRealTime(dt)` 一般为 `false` 关闭状态，若开启则可以对所有移动操作都会使用 **现实时间** 。
+- `UseRealTime(dt)` 模拟时钟开关，默认关闭（`false`）。开启后游戏按固定 60 Hz 的 tick 推进，任何帧率下速度一致——包括按帧写死的移动数值（如 `x = x + 2`）；关闭时速度跟随渲染帧率。
 - `ScreenShaders` 暂不涉及。
-- `FPS` 默认 60，可自行修改。
+- `FPS` 默认 60，可自行修改。开启 `UseRealTime(dt)` 后只影响画面流畅度，不改变游戏速度。
 - `F2Room` 按下 `F2` 按键后会返回的场景，默认在 `scene_logo` 。
 - `Volume` 默认的音量，若后续想要设置全局音量，修改此变量。
 - `ControllerSimulation` 可以模拟触屏操控模式。

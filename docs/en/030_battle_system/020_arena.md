@@ -1,5 +1,6 @@
 ---
 title: Battle Box
+icon: material/update
 ---
 
 The battle box (`Arena`) is that white frame the player's Soul gets locked inside.<br>
@@ -65,6 +66,7 @@ The created box object can directly read/write these fields:
 !!! warning "Change Speed Is Per-Frame, Not Per-Second"
     The values in `speeds` are **how many pixels to advance per frame**; the engine does not multiply by `dt` during smoothing.<br>
     That is, the same `speeds` at 60 FPS and 120 FPS will differ by a factor of two in how fast the box scales. When writing waves, tune by the `60 FPS` empirical values, or use `ResizeWithTime` to control precisely.
+    With `UseRealTime(dt)` on, the simulation advances in fixed 60 Hz ticks and the speed is the same at any frame rate; the difference above only applies while the switch is off.
 
 ---
 

@@ -1,5 +1,6 @@
 ---
 title: Initialization Configuration
+icon: material/update
 ---
 
 Here you can set author info, the game icon, the initial Scene, and similar options.
@@ -93,9 +94,9 @@ Global.SetVariable("Volume", {
 - `MainColor` Main color. If you want to make an AU like `Underfell`, you can set this value to pink; the vast majority of elements will follow this color.
 - `EnableFriskDance` Enables the "genocide dance" feature in the Overworld; the engine disables it by default (`false`).
 - `Language` Language file, currently using `zh_CN` (Simplified Chinese).
-- `UseRealTime(dt)` Use real-world time. Including Player movement, nothing is affected by lag. When enabled, sprite `velocity` / `move_speed` / `rotation` are integrated with `dt` at a 60 fps baseline instead of advancing one hard-coded step per frame, so the same speed value lasts the same wall-clock time at any frame rate; when disabled they keep the original per-frame behaviour. `Sprites.FrameScale(dt)` exposes the multiplier (1 off, `60*dt` on) for custom movement code, and `Sprites.IsRealTime()` reads the switch. Animation intervals are already in seconds and are unaffected.
+- `UseRealTime(dt)` Simulation clock switch, off by default (`false`). When enabled, `main.lua` turns rendered frame time into fixed 1/60 s ticks through an accumulator and advances input, `Tween`, `Sprites`, `Typers`, the scene `update` and `Camera` only on ticks: 30, 60 and 240 rendered fps play at the same speed, and hard-coded per-frame values such as `spr.x = spr.x + 2` keep their 60 fps pace without any edit. A hitch catches up at most 5 ticks per frame and drops the rest, so the game runs briefly slower instead of skipping steps. When disabled each rendered frame is one simulation step and the speed follows the frame rate. Audio, `Border`, memory protection, dev tools and networking still update on real frame time in both modes. `Sprites.FrameScale(dt)` (1 off, `60*dt` on) and `Sprites.IsRealTime()` remain for custom movement code.
 - `ScreenShaders` Screen effects.
-- `FPS` Frame rate.
+- `FPS` Frame rate, 60 by default. With `UseRealTime(dt)` on it only affects how smooth the picture is, not game speed; with it off the game speed follows it.
 - `F2Room` The Scene you go to after pressing `F2` (see [Developer Tools → Engine Hotkeys](../070_develop/030_hotkeys.md) for what each hotkey does).
 - `Volume` Volume level.
 
