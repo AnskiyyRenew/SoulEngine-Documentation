@@ -1,5 +1,6 @@
 ---
 title: Menu · Save · Chest
+icon: material/update
 ---
 
 The Overworld's "pop-up that covers the screen" interfaces are all built by the engine — you only need to call them.
@@ -112,27 +113,27 @@ It's full when it can't fit more (inventory 8 slots / chest 10 slots) — this i
 
 ## They All Lock the Player
 
-All three interfaces set `Char.controlling` to `false` when opened and restore it when closed. So during the open period the player won't move and won't trigger any interaction.
+Each of the three interfaces takes its own named lock when opened and releases only that lock when closed; `Char.controlling` returns to `true` only when no other lock remains. So during the open period the player won't move and won't trigger any interaction.
 
 But **only the save page and chest page** additionally call `Overworld.JustOnDialog()` once when closing (see `Hide` in `save.lua` / `chest.lua`):
 
-| Interface | Locks player | Calls `JustOnDialog()` on close |
+| Interface | Lock held | Calls `JustOnDialog()` on close |
 |---|---|---|
-| `Stat` menu | Yes | **No** |
-| `Save` save page | Yes | Yes |
-| `Chest` chest page | Yes | Yes |
+| `Stat` menu | `stat` | **No** |
+| `Save` save page | `save` | Yes |
+| `Chest` chest page | `chest` | Yes |
 
 `JustOnDialog()`'s role is to lock interactions on **the closing frame**, preventing "the confirm key used to close the interface" from conveniently triggering another `onConfirm`.
 
-!!! tip "Copy these two lines when writing your own interface"
+!!! tip "Copy these lines when writing your own interface"
     ```lua
-    Char.controlling = false
+    Char.Lock("my_ui")
     -- ... your interface ...
-    Char.controlling = true
+    Char.Unlock("my_ui")
     Overworld.JustOnDialog()
     ```
 
-    `JustOnDialog()` is not optional: your interface is very likely also closed with the confirm key; without it, there's a high chance that closing the interface accidentally triggers the sign / warp point underfoot.
+    Use a named lock instead of writing `Char.controlling = false` directly: when the interface is nested inside another lock (for example the `sequence` lock of a cutscene), closing it can then no longer hand control back early while another system still holds the player. `JustOnDialog()` is not optional: your interface is very likely also closed with the confirm key; without it, there's a high chance that closing the interface accidentally triggers the sign / warp point underfoot.
 
 !!! example "Frame-lock methods"
     - `Overworld.JustOnDialog()` locks all interaction results for the current frame (only affects `getInteractResult` / `onConfirm`). Should be called once after closing any custom interface.

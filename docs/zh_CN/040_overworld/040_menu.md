@@ -1,5 +1,6 @@
 ---
 title: 菜单 · 存档 · 箱子
+icon: material/update
 ---
 
 主世界中弹出并覆盖画面的界面已由引擎实现，直接调用即可。
@@ -112,27 +113,27 @@ logic.chests = {
 
 ## 它们都会锁玩家
 
-三个界面在打开时都会把 `Char.controlling` 置为 `false` ，关闭时恢复。所以打开期间玩家不会动，也不会触发任何交互。
+三个界面打开时各自取得自己的具名锁，关闭时只释放自己那一把；没有其他锁时 `Char.controlling` 才恢复为 `true` 。所以打开期间玩家不会动，也不会触发任何交互。
 
 但**只有存档页和箱子页**在关闭时还会多调一次 `Overworld.JustOnDialog()` （见 `save.lua` / `chest.lua` 的 `Hide` ）：
 
-| 界面 | 锁玩家 | 关闭时调 `JustOnDialog()` |
+| 界面 | 持有的锁 | 关闭时调 `JustOnDialog()` |
 |---|---|---|
-| `Stat` 菜单 | 是 | **否** |
-| `Save` 存档页 | 是 | 是 |
-| `Chest` 箱子页 | 是 | 是 |
+| `Stat` 菜单 | `stat` | **否** |
+| `Save` 存档页 | `save` | 是 |
+| `Chest` 箱子页 | `chest` | 是 |
 
 `JustOnDialog()` 的作用是锁住**关闭那一帧**的交互，防止用于关闭界面的确认键再次触发 `onConfirm` 。
 
 !!! tip "自定义界面的写法"
     ```lua
-    Char.controlling = false
+    Char.Lock("my_ui")
     -- ... 界面实现 ...
-    Char.controlling = true
+    Char.Unlock("my_ui")
     Overworld.JustOnDialog()
     ```
 
-    `JustOnDialog()` 为必需调用：自定义界面通常也通过确认键关闭，不调用时该确认键会误触发脚下的告示牌或传送点。
+    使用具名锁而不是直接写 `Char.controlling = false` ，这样嵌套在其他锁（例如过场序列的 `sequence` 锁）里时，关闭界面不会把别的系统还占用的玩家提前放出来。 `JustOnDialog()` 为必需调用：自定义界面通常也通过确认键关闭，不调用时该确认键会误触发脚下的告示牌或传送点。
 
 !!! example "帧锁方法"
     - `Overworld.JustOnDialog()` 锁住当前这一帧的所有交互结果（只对 `getInteractResult` / `onConfirm` 生效）。关闭任何自定义界面后都该调一次。

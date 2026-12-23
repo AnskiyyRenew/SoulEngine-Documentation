@@ -1,5 +1,6 @@
 ---
 title: 遇敌
+icon: material/update
 ---
 
 主世界的遇敌采用累积步数触发：玩家每移动一步累加计时，达到阈值后播放一段 `!` 动画，再切换到战斗场景。
@@ -20,7 +21,8 @@ title: 遇敌
         - `scene` 场景名，例如 `"Battle.scene_battle_ow"` 。
         - `game` 遭遇文件名，例如 `"Poseur"` 。
     - `Overworld.Encounter(type)` 立刻触发一次遇敌演出。
-        - `type` 演出类型，目前只有 `"default"` （省略也是它）。
+        - `type` 演出类型： `"default"` （省略也是它）先弹 `!` 再闪烁； `"direct"` 不弹 `!` ，直接从黑屏闪烁开始。
+        - 传入未知类型时只打印一条警告并直接返回，不会锁住玩家。
 
 ```lua
 ow.Init("Maps/main_scene/sol.lua")
@@ -87,6 +89,8 @@ ow.SetBattleScene("Battle.scene_battle_ow", "Poseur")
 | 60 ~ 90 | `!` 消失，黑屏与灵魂每隔 5 帧闪一次，配 `snd_tong.wav` |
 | 90 | 灵魂飞向战斗框位置，配 `snd_encounter_fall.wav` |
 | 130 | 记录当前位置与朝向，切到战斗场景 |
+
+`Overworld.Encounter("direct")` 保留 `60 ~ 130` 帧这一段：不生成 `!` ，调用后的下一帧就开始黑屏与灵魂闪烁，随后同样在 90 帧灵魂飞向战斗框、130 帧切场景，并照常记录 `DATA.position` / `DATA.direction` / `DATA.savedpos` 。整个过场比 `"default"` 少 60 帧（约 1 秒）。
 
 ![OW-08](../img/040_overworld/ow_08_encounter.png)
 

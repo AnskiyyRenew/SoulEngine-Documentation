@@ -1,5 +1,6 @@
 ---
 title: Encounter
+icon: material/update
 ---
 
 Overworld encounters are the "walk enough steps and bump into a monster" kind: the player accumulates a timer with each step, and when it fills, plays a `!` animation then switches to the Battle scene.
@@ -20,7 +21,8 @@ Module path: `Scripts/Libraries/Overworld/encounter.lua`, exposed as the global 
         - `scene` the scene name, e.g. `"Battle.scene_battle_ow"`.
         - `game` the Encounter file name, e.g. `"Poseur"`.
     - `Overworld.Encounter(type)` immediately triggers an encounter performance.
-        - `type` the performance type; currently only `"default"` (omitted is also it).
+        - `type` the performance type: `"default"` (also used when omitted) pops the `!` then flashes; `"direct"` skips the `!` and starts from the black-screen flash.
+        - An unknown type only prints a warning and returns without locking the player.
 
 ```lua
 ow.Init("Maps/main_scene/sol.lua")
@@ -87,6 +89,8 @@ After `Overworld.Encounter()`, there is a fixed-length interlude (counted in fra
 | 60 ~ 90 | `!` disappears, black screen and Soul flash every 5 frames, with `snd_tong.wav` |
 | 90 | Soul flies toward the Battle box position, with `snd_encounter_fall.wav` |
 | 130 | Records current position and facing, switches to the Battle scene |
+
+`Overworld.Encounter("direct")` keeps the `60 ~ 130` segment: no `!` is spawned, the black screen and Soul start flashing on the very next frame, and the Soul still flies into the Battle box at frame 90 and the scene switches at frame 130 with `DATA.position` / `DATA.direction` / `DATA.savedpos` saved the same way. The interlude is 60 frames (about one second) shorter than `"default"`.
 
 ![OW-08](../img/040_overworld/ow_08_encounter.png)
 

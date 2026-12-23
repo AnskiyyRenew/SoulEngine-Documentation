@@ -1,5 +1,6 @@
 ---
 title: Shop
+icon: material/update
 ---
 
 The Shop is **an independent scene**, not a page overlaid on the Overworld. When the player walks to the shop door, switch scene into it; when leaving, switch back to `DATA.room`.
@@ -371,7 +372,7 @@ if (ow.getInteractResult("warp", 1)) then
 end
 ```
 
-`ChangeScene(scene, mark, direction)`'s other two parameters have defaults (`mark = 1`, `direction = "down"`). It **first checks `Char.controlling`**, returning directly when the player is out of control, then records `DATA.room = Scenes.name_current`. <br>
+`ChangeScene(scene, mark, direction)`'s other two parameters have defaults (`mark = 1`; when `direction` is omitted the target mark's facing is used, and `"down"` only if neither exists). It **first checks the player locks**: it proceeds with no lock or only the `sequence` lock, and prints a warning and returns `false` under any other named lock (dialog, menu, save page…), then records `DATA.room = Scenes.name_current`. <br>
 On leaving, the shop itself calls `Scenes.switchTo(DATA.room)` to return to the original scene — no extra handling needed.
 
 !!! tip "To swap out a whole shop, no engine code changes needed"

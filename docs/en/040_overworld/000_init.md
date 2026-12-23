@@ -277,6 +277,7 @@ The inventory only stores **id strings**; the name and color are looked up via `
     - `Overworld.SetMusic(mpath)` plays music.
     - `Overworld.CalcNextEXP()` returns how much EXP is still needed for the next level; at max level it returns `0`.
     - `Overworld.GetEncounterFlag()` returns the kill-counter flag passed to `InitEncounter`, or `nil` before it is called.
+    - `Overworld.TakeCarry(name)` takes a value handed to the current scene by the previous `Overworld.ChangeScene` call's `opts.carry`; each key is consumed once, and an `Overworld.Clear()` that does not come from a scene switch drops values that were never taken.
 
 !!! example "Overworld properties"
     - `Overworld.map` the map module.

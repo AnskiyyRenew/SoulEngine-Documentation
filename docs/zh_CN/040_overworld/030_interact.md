@@ -34,6 +34,7 @@ icon: material/update
     - `Overworld.getTouchResult(obj_type, id, extra_key, respect_lock)` 同上，但检查 `touching` 里的**每一个**对象而不是只查最后碰到的那个。第四个参数传 `true` 时套用与 `getInteractResult` 相同的对话/控制/过场锁。
     - `Overworld.FindObject(obj_type, id, extra_key)` 不要求碰到，直接在整个地图上找，返回运行时对象表。
         - `obj_type` 一般写**单数**（ `"warp"` / `"mark"` / `"chest"` ），内部会拼成 `objects["warps"]` 去查；直接传复数键（ `"warps"` ）也可以。
+    - 只想判断“此刻是否碰到某个对象”而不走交互流程时，用 `Char.IsTouching(obj)` / `Char.GetTouching(type)` ，见 [角色](./020_char.md) 。
 
 !!! warning "`getTouchResult` 默认跳过控制锁"
     `getInteractResult` 和 `onConfirm` 在这些情况下返回 `false` ：对话刚结束的那一帧、 `Char.controlling` 为 `false` 、 `Char.cutscene` 为 `true` 。<br>
@@ -124,23 +125,39 @@ end, "touch")
 
 两个位置共用同一个框与同一份文字偏移：切换时只移动框，框内文字相对框的偏移量保持不变，因此文字不会跟着镜像翻转。
 
-返回的 `dialog` 有两个字段： `block` （那个白边黑底的框）与 `text` （打字机对象）。
+返回的 `dialog` 对象带 `block`（白边黑底的框）与 `text`（打字机对象）两个字段，以及下面这些方法：
 
-引擎默认在文本播完后销毁框并解锁玩家。若需要在文本播完后执行其他逻辑，覆盖 `text._onComplete` ：
+!!! example "对话框方法"
+    - `dialog:PauseTypewriter()` 暂停打字机：当前行保持显示，打字、跳过与确认推进都冻结；暂停期间按下的确认若打在已经显示完的行上会被记住，恢复后自动推进该行。
+    - `dialog:ResumeTypewriter()` 恢复打字机。
+    - `dialog:OnComplete(fn)` 叠加完成回调（参数为 `dialog` 本身），对话正常播完或 `Close()` 时按注册顺序各执行一次；返回 `dialog` 。对话已关闭时注册会立即执行。
+    - `dialog:Close()` 立刻关闭对话并执行清理与完成回调。
+    - `dialog:IsOpen()` 对话是否仍打开。
+    - `dialog.text` 仍是底层 `Typers.EText` ，可直接使用 `Pause()` / `Resume()` / `OnComplete(fn)` 等方法。
+
+引擎在对话结束时销毁框，并只释放自己持有的 `dialog` 锁：
 
 ```lua
 local dialog = Overworld.dialogNew({"* 你捡起了一块石头。"})
+dialog:OnComplete(function ()
+    -- 后续逻辑；此时框已销毁、dialog 锁已释放
+end)
 
-dialog.text._onComplete = function ()
-    dialog.block:Destroy()
-    Char.controlling = true
-    -- 后续逻辑
-end
+-- 演出途中需要暂时冻住台词
+dialog:PauseTypewriter()
+Char.Play({
+    Char.WalkTo(520, 140),
+    Char.Do(function () Audio.PlaySound("snd_knock.wav") end),
+}):OnDone(function ()
+    dialog:ResumeTypewriter()
+end)
 ```
 
+旧的 `dialog.text._onComplete` 单回调字段仍然兼容，但覆盖它时要自行调用原回调；新代码建议用 `dialog:OnComplete` 。 `Typers.EText` 的暂停与完成回调见 [打字机](../020_basic/030_typers.md) 。
+
 !!! note "过场中调用 `dialogNew`"
-    `Overworld.dialogNew` 只检查 `Char.controlling` ，不检查 `Char.cutscene` ，因此过场中（ `Char.cutscene = true` ）可以直接调用。<br>
-    文本播完后引擎只把 `Char.controlling` 恢复为 `true` ， `Char.cutscene` 保持不变，玩家仍处于过场锁定中，直到场景手动清除。
+    `Overworld.dialogNew` 不检查 `Char.cutscene` ，因此过场中（ `Char.cutscene = true` ）可以直接调用。<br>
+    它也允许在仅持有 `sequence` 锁时打开（例如在 `Char.Do` 回调里），但已有 `dialog` 锁或 `transition` 锁时返回 `nil` 。对话结束只释放自己的 `dialog` 锁：其他锁还在时玩家仍保持锁定。
 
 ![OW-04](../img/040_overworld/ow_04_dialog.png)
 
@@ -149,15 +166,27 @@ end
 ## 切换场景
 
 !!! example "切场景方法"
-    - `Overworld.ChangeScene(scene, mark, direction)` 淡出并切换到另一个场景。
+    - `Overworld.ChangeScene(scene, mark, direction, opts)` 淡出并切换到另一个场景，成功返回 `true` ，被锁挡住时打印警告并返回 `false` 。
         - `scene` 目标场景名，例如 `"Overworld.scene_ruins"` 。
         - `mark` 落到目标地图的第几个出生点，默认 `1` 。
         - `direction` 落地后的朝向。传了就以它为准；不传则先用目标 mark 在 Tiled 里写的 `direction` ，都没有才用 `"down"` 。
+        - `opts` 可选表；第三个参数直接传表时也按 `opts` 处理。 `opts.carry` 是一张一次性交接表，见下。
 
-它会立刻锁住玩家、开始淡出，等到黑幕全黑时才真正切场景。同时把 `DATA.room` / `marker` / `direction` 写进存档。
+调用时先检查玩家状态：无锁时放行；只持有 `sequence` 锁（在演出序列步骤里调用）时也放行；其余锁都会拒绝调用。随后取得 `transition` 锁、清空当前演出序列、开始淡出，等到黑幕全黑时才真正切场景。同时把 `DATA.room` / `marker` / `direction` 写进存档。
 
-!!! tip "跨地图传数据用 DATA"
-    切场景时 `DATA` 是全局的、不会丢，需要带过去的状态（剧情进度、掉落物之类）直接往 `DATA` 或 `FLAG` 里写。
+!!! tip "跨地图传数据：持久状态写 DATA，一次性交接用 carry"
+    需要随存档长期保留的状态写在 `DATA` 或 `FLAG` ；只在下一个场景用一次的值用 `carry` ：
+
+    ```lua
+    Overworld.ChangeScene("Overworld.scene_hall", 1, "up", {
+        carry = { note = true },
+    })
+
+    -- 目标场景
+    local note = Overworld.TakeCarry("note")  -- 读到 true，同时该键被移除
+    ```
+
+    `carry` 不会写进存档：每个键读取一次即消费；下一次 `ChangeScene` 会整体替换它；不是切场景触发的 `Overworld.Clear()` 会丢弃它。
 
 ---
 

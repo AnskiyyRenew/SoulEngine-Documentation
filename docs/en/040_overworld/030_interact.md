@@ -34,6 +34,7 @@ The physics world's collision callback records the contacted objects into `World
     - `Overworld.getTouchResult(obj_type, id, extra_key, respect_lock)` same as above, but checks **every** object in `touching` rather than only the last one touched. Pass `true` as the fourth argument to apply the same dialog/controlling/cutscene gate as `getInteractResult`.
     - `Overworld.FindObject(obj_type, id, extra_key)` doesn't require being touched — searches the whole map directly and returns the runtime object table.
         - `obj_type` is normally written in **singular** (`"warp"` / `"mark"` / `"chest"`), internally concatenated into `objects["warps"]` for lookup. The plural key (`"warps"`) is also accepted.
+    - To only test "am I touching this object right now" without going through the interaction flow, use `Char.IsTouching(obj)` / `Char.GetTouching(type)`; see [Character](./020_char.md).
 
 !!! warning "`getTouchResult` skips the lock by default"
     `getInteractResult` and `onConfirm` return `false` in these cases: the frame right after a dialog ends, when `Char.controlling` is `false`, and when `Char.cutscene` is `true`. <br>
@@ -124,23 +125,39 @@ end, "touch")
 
 Both sides share one box and one set of text offsets: only the box moves, the text keeps its offset from the box and is therefore never mirrored.
 
-The returned `dialog` has two fields: `block` (the white-bordered black-filled box) and `text` (the typewriter object).
+The returned `dialog` has the fields `block` (the white-bordered black-filled box) and `text` (the typewriter object), plus these methods:
 
-The engine destroys the box and unlocks the player by default after the text finishes. To do something more, override `text._onComplete`:
+!!! example "Dialog methods"
+    - `dialog:PauseTypewriter()` pauses the typewriter: the current line stays visible while typing, skipping and confirm-advancing freeze; a confirm pressed while paused on a fully typed line is remembered and advances that line after resuming.
+    - `dialog:ResumeTypewriter()` resumes the typewriter.
+    - `dialog:OnComplete(fn)` stacks a completion callback (receives the `dialog` itself), fired once in registration order when the dialog finishes normally or is closed with `Close()`; returns the `dialog`. Registering on an already closed dialog invokes `fn` immediately.
+    - `dialog:Close()` closes the dialog immediately, running cleanup and completion callbacks.
+    - `dialog:IsOpen()` whether the dialog is still open.
+    - `dialog.text` is still the underlying `Typers.EText`, so `Pause()` / `Resume()` / `OnComplete(fn)` are available on it directly.
+
+When the dialog finishes the engine destroys the box and releases only the `dialog` lock it owns:
 
 ```lua
-local dialog = Overworld.dialogNew({"* 你捡起了一块石头。"})
+local dialog = Overworld.dialogNew({"* You pick up a rock."})
+dialog:OnComplete(function ()
+    -- follow-up logic; the box is gone and the dialog lock is released here
+end)
 
-dialog.text._onComplete = function ()
-    dialog.block:Destroy()
-    Char.controlling = true
-    -- your own follow-up logic
-end
+-- freeze the typewriter while a sequence plays
+dialog:PauseTypewriter()
+Char.Play({
+    Char.WalkTo(520, 140),
+    Char.Do(function () Audio.PlaySound("snd_knock.wav") end),
+}):OnDone(function ()
+    dialog:ResumeTypewriter()
+end)
 ```
 
+The old single-slot `dialog.text._onComplete` field is still compatible, but overriding it requires calling the original callback yourself; new code should use `dialog:OnComplete`. For the typer-level pause and completion callbacks on `Typers.EText`, see [Typers](../020_basic/030_typers.md).
+
 !!! note "Calling `dialogNew` inside a cutscene"
-    `Overworld.dialogNew` checks only `Char.controlling`, not `Char.cutscene`, so it can be called while `Char.cutscene` is `true`.<br>
-    When the text finishes the engine restores only `Char.controlling` to `true`; `Char.cutscene` stays set, so the player remains locked until the scene clears it.
+    `Overworld.dialogNew` does not check `Char.cutscene`, so it can be called while `Char.cutscene` is `true`.<br>
+    It also opens while only the `sequence` lock is held (for example inside a `Char.Do` callback), but returns `nil` when a `dialog` or `transition` lock is already held. Finishing a dialog releases only its own `dialog` lock: the player stays locked while other locks remain.
 
 ![OW-04](../img/040_overworld/ow_04_dialog.png)
 
@@ -149,15 +166,27 @@ end
 ## Switching Scenes
 
 !!! example "Scene-switching methods"
-    - `Overworld.ChangeScene(scene, mark, direction)` fades out and switches to another scene.
+    - `Overworld.ChangeScene(scene, mark, direction, opts)` fades out and switches to another scene; returns `true` on success and `false` with a warning when a lock blocks it.
         - `scene` the target scene name, e.g. `"Overworld.scene_ruins"`.
         - `mark` which spawn point of the target map to land on, default `1`.
         - `direction` facing after landing. When given it wins; when omitted the target mark's Tiled `direction` is used, and `"down"` only if neither exists.
+        - `opts` optional table; passing a table as the third argument also treats it as `opts`. `opts.carry` is a one-shot handoff table, see below.
 
-It immediately locks the player and begins fading out, and only actually switches the scene once the black overlay is fully dark. At the same time it writes `DATA.room` / `marker` / `direction` into the save.
+The call first checks the player state: it proceeds with no locks, and also with only the `sequence` lock held (i.e. called from a sequence step); any other lock rejects it. It then takes the `transition` lock, clears the active sequence, begins fading out, and only actually switches the scene once the black overlay is fully dark. At the same time it writes `DATA.room` / `marker` / `direction` into the save.
 
-!!! tip "Use DATA to pass data across maps"
-    `DATA` is global when switching scenes and won't be lost; state to carry over (story progress, dropped items, etc.) is written directly into `DATA` or `FLAG`.
+!!! tip "Passing data across maps: persistent state in DATA, one-shot handoff in carry"
+    State that should persist with the save belongs in `DATA` or `FLAG`; a value used once by the next scene goes through `carry`:
+
+    ```lua
+    Overworld.ChangeScene("Overworld.scene_hall", 1, "up", {
+        carry = { note = true },
+    })
+
+    -- target scene
+    local note = Overworld.TakeCarry("note")  -- reads true and removes the key
+    ```
+
+    `carry` is never written to the save: each key is consumed by one read, the next `ChangeScene` replaces the whole table, and an `Overworld.Clear()` that does not come from a scene switch drops it.
 
 ---
 

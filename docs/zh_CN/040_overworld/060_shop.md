@@ -1,5 +1,6 @@
 ---
 title: 商店
+icon: material/update
 ---
 
 商店是**一个独立的场景**，不是叠在主世界上的页面。玩家走到商店门口时切场景进去，出来时切回 `DATA.room` 。
@@ -373,7 +374,7 @@ if (ow.getInteractResult("warp", 1)) then
 end
 ```
 
-`ChangeScene(scene, mark, direction)` 的另外两个参数都有默认值（`mark = 1` 、 `direction = "down"`）。它会**先检查 `Char.controlling`** ，玩家不受控时直接 return，然后记下 `DATA.room = Scenes.name_current` 。<br>
+`ChangeScene(scene, mark, direction)` 的另外两个参数都有默认值（`mark = 1` 、 `direction` 省略时用目标 mark 的朝向，都没有才用 `"down"`）。它会**先检查玩家锁**：无锁或只持有 `sequence` 锁时放行，其余具名锁（对话、菜单、存档页等）下打印警告并返回 `false` ；随后记下 `DATA.room = Scenes.name_current` 。<br>
 离开时商店自己会 `Scenes.switchTo(DATA.room)` 回原场景，不需要额外处理。
 
 !!! tip "替换整家商店无需修改引擎代码"

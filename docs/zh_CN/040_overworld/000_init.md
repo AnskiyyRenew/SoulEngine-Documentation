@@ -277,6 +277,7 @@ db._cell_actions = {
     - `Overworld.SetMusic(mpath)` 放音乐。
     - `Overworld.CalcNextEXP()` 返回距离下一级还差多少 EXP；满级时返回 `0`。
     - `Overworld.GetEncounterFlag()` 返回传给 `InitEncounter` 的击杀计数开关名，未调用前为 `nil`。
+    - `Overworld.TakeCarry(name)` 取走上一次 `Overworld.ChangeScene` 通过 `opts.carry` 带到当前场景的值，每个键只取一次；不是切场景触发的 `Overworld.Clear()` 会丢弃未取走的值。
 
 !!! example "Overworld 属性"
     - `Overworld.map` 地图模块。

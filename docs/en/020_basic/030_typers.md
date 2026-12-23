@@ -1,5 +1,6 @@
 ---
 title: Typers
+icon: material/update
 ---
 
 Typer location: the `Scripts/Libraries/Typers/` folder.
@@ -91,6 +92,10 @@ Set the style by adding tags with square brackets `[]` in the sentence.
         - Returns the typer itself, supporting chaining: `t:SetFunc("shake", shake):SetFunc("heal", heal)`.
         - **Registration timing**: must be completed **before** the text scans the `[func:]` tag — usually just register immediately after creating the typer.
         - The old global function style is still compatible (`_G[name]` fallback), existing text need not change.
+    - `typer:Pause()` pauses the typewriter (`EText` only): the current line stays visible while typing, cancel-key skipping, confirm-advancing and `[wait:]` timers all freeze.
+    - `typer:Resume()` resumes typing (`EText` only). A confirm pressed while paused on an already finished line is remembered and advances that line on resume.
+    - `typer:IsPaused()` whether the typer is paused (`EText` only).
+    - `typer:OnComplete(fn)` appends a completion callback (`EText` only), fired once when the text finishes or the typer is destroyed; several callbacks can stack, and the legacy single-slot `_onComplete` field still runs first. Returns the typer itself.
 
 !!! tip "Tags can be written consecutively"
     `[font:x][colorHEX:ffff00][effect:shake, 2]` written consecutively like this is fine; effects stack in order.

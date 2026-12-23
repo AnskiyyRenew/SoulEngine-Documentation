@@ -1,5 +1,6 @@
 ---
 title: 打字机
+icon: material/update
 ---
 
 打字机位置： `Scripts/Libraries/Typers/` 文件夹。
@@ -91,6 +92,10 @@ title: 打字机
         - 返回 typer 自身，支持链式： `t:SetFunc("shake", shake):SetFunc("heal", heal)`。
         - **注册时机**：必须在文本扫描到 `[func:]` 标签**之前**完成，通常在创建 typer 后立即注册。
         - 旧的全局函数写法仍兼容（`_G[name]` 兜底），既有文本无需修改。
+    - `typer:Pause()` 暂停打字机（仅 `EText` ）：当前行保持显示，打字、取消键跳过、确认推进与 `[wait:]` 计时全部冻结。
+    - `typer:Resume()` 恢复打字（仅 `EText` ）。暂停期间按下的确认若打在已经显示完的行上会被记住，恢复后自动推进该行。
+    - `typer:IsPaused()` 是否处于暂停状态（仅 `EText` ）。
+    - `typer:OnComplete(fn)` 追加一个完成回调（仅 `EText` ），正常播完或销毁时触发一次，可叠加多个；旧的 `_onComplete` 单回调字段仍会先执行。返回 typer 自身。
 
 !!! tip "多个标签可连续排列"
     例如 `[font:x][colorHEX:ffff00][effect:shake, 2]` ，效果依次叠加。
